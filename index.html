@@ -996,11 +996,25 @@
     var stops = dayItems(t, selDay).filter(hasCoords);
     if (!stops.length) return;
 
-    var map = L.map(el, { scrollWheelZoom: false, zoomControl: true, attributionControl: true, tap: false });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19, subdomains: 'abcd', detectRetina: true,
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    var map = L.map(el, { scrollWheelZoom: false, zoomControl: true, attributionControl: true, tap: false, maxZoom: 16 });
+    // 크림/그린 톤에 어울리는 담백한 회백색 지도 (API 키 불필요)
+    var base = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16,
+      attribution: '&copy; OpenStreetMap contributors, Esri, HERE, Garmin'
     }).addTo(map);
+    L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16, pane: 'overlayPane'
+    }).addTo(map);
+    // 지도 타일을 못 받으면 OSM 기본 지도로 한 번만 바꿔 단다
+    var tileFallback = false;
+    base.on('tileerror', function () {
+      if (tileFallback) return;
+      tileFallback = true;
+      map.removeLayer(base);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 17, attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+    });
 
     var pts = stops.map(function (i) { return [Number(i.lat), Number(i.lng)]; });
     if (pts.length > 1) {
@@ -1022,7 +1036,6 @@
 
     if (pts.length === 1) map.setView(pts[0], 13);
     else map.fitBounds(L.latLngBounds(pts), { padding: [26, 26], maxZoom: 14 });
-
     dayMap = map;
     setTimeout(function () { if (dayMap) dayMap.invalidateSize(); }, 90);
   }

@@ -980,7 +980,6 @@
 
   function openSheet(html, kind) {
     sheetKind = kind || '';
-    pendingSeg = {};
     $('#sheetBody').innerHTML = '<div class="grab"></div>' + html;
     $('#sheetRoot').classList.add('open');
   }

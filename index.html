@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
     --bg:#F7F3EB;
@@ -366,6 +367,67 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .empty-state{text-align:center;padding:56px 20px;color:var(--muted);font-size:13.5px}
   .empty-state b{display:block;font-family:"Song Myung",serif;font-size:18px;color:var(--ink);font-weight:400;margin-bottom:6px}
+
+  /* ---------- day route map ---------- */
+  .map-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    margin:0 0 11px;overflow:hidden;
+  }
+  .mc-head{
+    display:flex;align-items:center;gap:7px;width:100%;background:none;border:0;
+    padding:10px 14px 9px;cursor:pointer;text-align:left;
+  }
+  .mc-title{font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--green)}
+  .mc-sub{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .mc-tog{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted)}
+  .mc-body{height:210px;border-top:1px solid #EDE6D8;border-bottom:1px solid #EDE6D8}
+  .map-card.collapsed .mc-body{display:none}
+  .daymap{width:100%;height:210px;background:#EFEAE0}
+  .mc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 9px 13px}
+  .mc-note{font-size:10.5px;color:var(--faint);line-height:1.3}
+  .mc-btn{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;
+    font-size:11.5px;font-weight:700;color:var(--green);text-decoration:none;
+    background:#F0F3EE;border:1px solid #D8E0D5;border-radius:999px;padding:6px 11px;
+  }
+  .mc-empty{padding:11px 14px 12px;font-size:12px;color:var(--muted)}
+  .num-pin{
+    background:var(--green);color:#FFFDF9;border-radius:50%;width:24px;height:24px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;line-height:1;letter-spacing:0;
+    border:2px solid #FFFDF9;box-shadow:0 1px 4px rgba(31,36,33,.34);
+    box-sizing:border-box;
+  }
+  .num-pin.planned{background:var(--terra)}
+  .leaflet-container{font:inherit;background:#EFEAE0}
+  .leaflet-control-attribution{
+    font-size:9px!important;background:rgba(255,253,249,.84)!important;color:#8A877C!important;
+  }
+  .leaflet-control-attribution a{color:#7C8B78!important}
+  .leaflet-popup-content{font-size:12px;line-height:1.4;margin:8px 10px}
+  .leaflet-popup-content b{font-size:12px}
+
+  /* ---------- place chip / place search ---------- */
+  .chip.place{
+    display:inline-flex;align-items:center;gap:4px;max-width:215px;text-decoration:none;
+    background:#F0F3EE;color:var(--green);
+  }
+  .chip.place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pin-ic{width:9px;height:11px;flex:0 0 auto}
+  .place-row{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .place-btn{
+    flex:0 0 auto;border:1px solid #D8E0D5;background:#F0F3EE;color:var(--green);
+    border-radius:11px;padding:0 13px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+  }
+  .place-msg{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .place-msg.ok{color:var(--green);font-weight:600}
+  .place-opt{
+    display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);
+    border-radius:10px;padding:9px 11px;margin-top:6px;cursor:pointer;
+  }
+  .place-opt b{display:block;font-size:13px;font-weight:700;letter-spacing:-.005em}
+  .place-opt span{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   @media(max-width:359px){
     h1{font-size:24px}
     .pass .code{font-size:26px}
@@ -405,6 +467,7 @@
 <div class="toast" id="toast"></div>
 <input type="file" id="backupFile" accept="application/json,.json" style="display:none">
 
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
   'use strict';
@@ -431,12 +494,28 @@
   var CATS = ['항공', '숙박', '교통', '식비', '입장권', '쇼핑', '기타'];
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
+  // 예시 여행의 주요 장소 좌표 (OpenStreetMap Nominatim으로 확인한 실좌표)
+  var SEED_PLACES = {
+    i1:  { place: '안양역 · 공항리무진 6002', lat: 37.40131, lng: 126.92237 },
+    i1b: { place: '인천국제공항 제1여객터미널', lat: 37.44957, lng: 126.45212 },
+    i2:  { place: '프라하 바츨라프 하벨 공항', lat: 50.10205, lng: 14.27057 },
+    i3:  { place: '구시가지 광장 (크리스마스 마켓)', lat: 50.08745, lng: 14.42097 },
+    i4:  { place: '프라하성 · 성 비투스 대성당', lat: 50.09081, lng: 14.40052 },
+    i4b: { place: '카를교', lat: 50.08649, lng: 14.41137 },
+    i5:  { place: '프라하 플로렌츠 버스터미널', lat: 50.08945, lng: 14.44060 },
+    i6:  { place: '쇤브룬 궁전', lat: 48.18499, lng: 16.31157 }
+  };
+
   /* ================= state ================= */
   var S = null;
   var isFreshBoot = false;
   var view = 'schedule';
   var selDay = null;
   var sheetKind = null;
+  var dayMap = null;
+  var mapCollapsed = false;
+  var placeCoords = null;
+  var placeResults = [];
 
   /* ================= helpers ================= */
   function $(s, r) { return (r || document).querySelector(s); }
@@ -481,6 +560,65 @@
     var a = Number(amount) || 0;
     if (c === 'KRW') return fmtNum(a) + '원';
     return curSym(c) + fmtNum(a);
+  }
+
+  /* ================= place / map helpers ================= */
+  function numOrNull(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function hasCoords(i) {
+    return !!i && numOrNull(i.lat) !== null && numOrNull(i.lng) !== null;
+  }
+  function stopLabel(i) { return (i && (i.place || i.title)) || ''; }
+  function stopQuery(i) {
+    if (hasCoords(i)) return Number(i.lat).toFixed(5) + ',' + Number(i.lng).toFixed(5);
+    return stopLabel(i);
+  }
+  function sortByTime(a, b) { return (a.time || '99:99') < (b.time || '99:99') ? -1 : 1; }
+  function dayItems(t, date) {
+    return t.itinerary.filter(function (i) { return i.date === date; }).sort(sortByTime);
+  }
+  function isPlanned(t, i) {
+    var e = expenseOf(t, i);
+    return i.status === 'planned' || !!(e && e.status === 'planned');
+  }
+  function gmapHref(stops) {
+    if (!stops || !stops.length) return '';
+    if (stops.length === 1) {
+      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(stopQuery(stops[0]));
+    }
+    var q = stops.map(stopQuery);
+    var origin = encodeURIComponent(q[0]);
+    var dest = encodeURIComponent(q[q.length - 1]);
+    var way = q.slice(1, q.length - 1).map(encodeURIComponent).join('%7C');
+    return 'https://www.google.com/maps/dir/?api=1&origin=' + origin + '&destination=' + dest
+      + (way ? '&waypoints=' + way : '');
+  }
+  function gmapPlaceHref(i) {
+    if (!i) return '';
+    var q = hasCoords(i) ? stopQuery(i) : stopLabel(i);
+    if (!q) return '';
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  }
+  function pinSVG() {
+    return '<svg class="pin-ic" viewBox="0 0 12 14" aria-hidden="true">'
+      + '<path d="M6 12.6S10.6 8.2 10.6 5.2A4.6 4.6 0 1 0 1.4 5.2c0 3 4.6 7.4 4.6 7.4Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>'
+      + '<circle cx="6" cy="5.2" r="1.6" fill="currentColor"/></svg>';
+  }
+  function shortPlaceLabel(c) {
+    var name = c && (c.name || '');
+    if (name) return name;
+    return String((c && c.display_name) || '').split(',')[0].trim();
+  }
+  function geocodeSearch(q) {
+    return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=ko&q=' + encodeURIComponent(q), {
+      headers: { 'Accept': 'application/json' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('geocode ' + r.status);
+      return r.json();
+    });
   }
 
   /* ================= dates ================= */
@@ -572,6 +710,9 @@
         title: i.title || '',
         memo: i.memo || '',
         status: i.status === 'planned' ? 'planned' : 'confirmed',
+        place: i.place || '',
+        lat: numOrNull(i.lat),
+        lng: numOrNull(i.lng),
         expenseId: i.expenseId || null
       });
     });
@@ -614,6 +755,7 @@
         { id: 'i2', date: '2026-12-25', time: '08:35', title: '프라하 공항 도착', memo: '공항버스 AE 탑승 → 시내 이동', status: 'planned', expenseId: 'e2' },
         { id: 'i3', date: '2026-12-25', time: '14:00', title: '구시가지 크리스마스 마켓', memo: '체크인 후 천문시계 · 마켓 산책', status: 'planned', expenseId: null },
         { id: 'i4', date: '2026-12-26', time: '09:30', title: '프라하성 · 성 비투스 대성당', memo: '오전 입장 · 3시간 예상', status: 'planned', expenseId: 'e4' },
+        { id: 'i4b', date: '2026-12-26', time: '17:30', title: '카를교 · 크리스마스 야경', memo: '해 질 무렵 다리 위에서 블타바 강변 산책', status: 'planned', expenseId: null },
         { id: 'i5', date: '2026-12-27', time: '08:00', title: '프라하 → 빈 이동', memo: '레기오젯 버스 4시간 · 좌석 예약', status: 'confirmed', expenseId: 'e5' },
         { id: 'i6', date: '2026-12-29', time: '10:00', title: '쇤브룬 궁전 가이드 투어', memo: '오전 10시 예약 · 2시간', status: 'confirmed', expenseId: 'e6' }
       ],
@@ -636,7 +778,25 @@
         { id: 'c6', text: '멀티 어댑터 · 보조배터리', done: false }
       ]
     };
+    trip.itinerary.forEach(function (i) {
+      var c = SEED_PLACES[i.id];
+      if (c) { i.place = c.place; i.lat = c.lat; i.lng = c.lng; }
+    });
     return normalizeTrip(trip);
+  }
+
+  // 기존 localStorage에 남아 있던 예시 일정에도 좌표를 채워 넣는다 (사용자가 고친 내용은 건드리지 않음)
+  function patchSeedCoords() {
+    if (!S || !S.trips) return;
+    S.trips.forEach(function (t) {
+      if (t.id !== 't-europe-2026') return;
+      t.itinerary.forEach(function (i) {
+        var c = SEED_PLACES[i.id];
+        if (!c || hasCoords(i) || i.place) return;
+        i.place = c.place; i.lat = c.lat; i.lng = c.lng;
+        t.updatedAt = nowISO();
+      });
+    });
   }
 
   function freshState() {
@@ -725,7 +885,15 @@
   }
 
   /* ================= render ================= */
+  function destroyMap() {
+    if (dayMap) {
+      try { dayMap.remove(); } catch (e) {}
+      dayMap = null;
+    }
+  }
+
   function render() {
+    destroyMap();
     var head = $('#appHead');
     var v = $('#view');
     if (!S.trips.length) {
@@ -743,7 +911,7 @@
       v.innerHTML = tripsHTML();
     } else {
       head.innerHTML = tripHeaderHTML(t);
-      if (view === 'schedule') v.innerHTML = scheduleHTML(t);
+      if (view === 'schedule') { v.innerHTML = scheduleHTML(t); mountDayMap(t); }
       else if (view === 'expense') v.innerHTML = expensesHTML(t);
       else v.innerHTML = checksHTML(t);
     }
@@ -777,8 +945,7 @@
         + '<b>Day ' + (idx + 1) + '</b><span>' + mdShort(d) + '</span></button>';
     }).join('');
 
-    var items = t.itinerary.filter(function (i) { return i.date === selDay; })
-      .sort(function (a, b) { return (a.time || '99:99') < (b.time || '99:99') ? -1 : 1; });
+    var items = dayItems(t, selDay);
 
     var idx = dayIndex(t, selDay);
     var body;
@@ -793,10 +960,71 @@
     return '<div class="days">' + pills + '</div>'
       + '<div class="day-head"><span class="day-label">DAY ' + (idx + 1) + ' · ' + mdLabel(selDay) + '</span>'
       + '<span class="day-count">' + (items.length ? '총 ' + items.length + '건' : '') + '</span></div>'
+      + dayMapHTML(t, items)
       + body
       + '<div class="section-head"><h2>경비 요약 <span style="font-family:Pretendard Variable,sans-serif;font-size:11px;color:var(--faint);letter-spacing:.03em">영수증</span></h2>'
       + '<button class="mini-btn" data-act="go-expense" type="button">전체 보기 ›</button></div>'
       + receiptHTML(t);
+  }
+
+  function dayMapHTML(t, items) {
+    var stops = items.filter(hasCoords);
+    var withPlace = items.filter(function (i) { return !!stopLabel(i); }).length;
+    if (!stops.length) {
+      return '<div class="map-card"><div class="mc-empty">장소를 입력하면 동선 지도가 표시됩니다'
+        + (withPlace ? ' · <b style="font-weight:600">위치 찾기</b>로 좌표를 저장해 주세요' : '') + '</div></div>';
+    }
+    return '<div class="map-card' + (mapCollapsed ? ' collapsed' : '') + '" id="mapCard">'
+      + '<button class="mc-head" data-act="toggle-map" type="button">'
+      +   '<span class="mc-title">동선 지도</span>'
+      +   '<span class="mc-sub">' + stops.length + '곳 · 순서대로</span>'
+      +   '<span class="mc-tog" id="mcTog">' + (mapCollapsed ? '펼치기' : '접기') + '</span>'
+      + '</button>'
+      + '<div class="mc-body" id="mcBody"' + (mapCollapsed ? ' style="display:none"' : '') + '>'
+      +   '<div class="daymap" id="dayMap"></div>'
+      + '</div>'
+      + '<div class="mc-foot"><span class="mc-note">시간 순서 · 핀을 누르면 일정</span>'
+      +   '<a class="mc-btn" data-gmap href="' + esc(gmapHref(stops)) + '" target="_blank" rel="noopener">구글 지도로 길찾기 ↗</a></div>'
+      + '</div>';
+  }
+
+  function mountDayMap(t) {
+    destroyMap();
+    if (!t || mapCollapsed || !window.L) return;
+    var el = $('#dayMap');
+    if (!el) return;
+    var stops = dayItems(t, selDay).filter(hasCoords);
+    if (!stops.length) return;
+
+    var map = L.map(el, { scrollWheelZoom: false, zoomControl: true, attributionControl: true, tap: false });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19, subdomains: 'abcd', detectRetina: true,
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    }).addTo(map);
+
+    var pts = stops.map(function (i) { return [Number(i.lat), Number(i.lng)]; });
+    if (pts.length > 1) {
+      L.polyline(pts, { color: '#FFFDF9', weight: 6, opacity: .8, lineCap: 'round' }).addTo(map);
+      L.polyline(pts, { color: '#C75B33', weight: 2.4, opacity: .95, dashArray: '5 5', lineCap: 'round' }).addTo(map);
+    }
+
+    stops.forEach(function (i, n) {
+      var planned = isPlanned(t, i);
+      var icon = L.divIcon({
+        className: 'num-pin' + (planned ? ' planned' : ''),
+        html: '<span>' + (n + 1) + '</span>',
+        iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -13]
+      });
+      var popup = '<b>' + esc(i.time || '--:--') + '</b> ' + esc(i.title)
+        + (i.place ? '<br><span style="color:#74736B">' + esc(i.place) + '</span>' : '');
+      L.marker(pts[n], { icon: icon, title: stopLabel(i), keyboard: false }).addTo(map).bindPopup(popup);
+    });
+
+    if (pts.length === 1) map.setView(pts[0], 13);
+    else map.fitBounds(L.latLngBounds(pts), { padding: [26, 26], maxZoom: 14 });
+
+    dayMap = map;
+    setTimeout(function () { if (dayMap) dayMap.invalidateSize(); }, 90);
   }
 
   function itinRowHTML(t, i) {
@@ -814,7 +1042,10 @@
       + '<div class="tl-body">'
       +   '<div class="tl-title">' + esc(i.title) + ' <span class="chip st ' + (planned ? 'planned' : 'confirmed') + '">' + (planned ? '예정' : '확정') + '</span></div>'
       +   (i.memo ? '<div class="tl-memo">' + esc(i.memo) + '</div>' : '')
-      +   '<div class="tl-chips">' + chips + '</div>'
+      +   '<div class="tl-chips">' + chips
+      +     (stopLabel(i) ? '<a class="chip place" data-gmap href="' + esc(gmapPlaceHref(i)) + '" target="_blank" rel="noopener">'
+            + pinSVG() + '<span>' + esc(stopLabel(i)) + '</span></a>' : '')
+      +   '</div>'
       + '</div>'
       + '</div>';
   }
@@ -1115,6 +1346,8 @@
     var days = tripDays(t);
     var curDate = it ? it.date : (datePreset || selDay || days[0] || t.start);
     pendingSeg['i-status'] = it ? it.status : 'planned';
+    placeCoords = it && hasCoords(it) && it.place ? { place: it.place, lat: Number(it.lat), lng: Number(it.lng) } : null;
+    placeResults = [];
     var html = '<h2>' + (it ? '일정 수정' : '일정 추가') + '</h2>'
       + '<p class="lead">금액을 넣으면 경비 영수증에도 함께 집계됩니다.</p>'
       + '<div class="two"><div class="field"><label>날짜</label><select id="i-date">'
@@ -1125,6 +1358,12 @@
       + '</select></div>'
       + '<div class="field"><label>시간</label><input id="i-time" type="time" value="' + esc(it ? it.time : '09:00') + '"></div></div>'
       + '<div class="field"><label>일정</label><input id="i-title" type="text" value="' + esc(it ? it.title : '') + '" placeholder="예: 프라하성 입장"></div>'
+      + '<div class="field"><label>장소 (지도 · 구글 지도)</label>'
+      +   '<div class="place-row"><input id="i-place" type="text" value="' + esc(it ? it.place : '') + '" placeholder="예: 프라하성" autocomplete="off">'
+      +   '<button class="place-btn" data-act="find-place" type="button">위치 찾기</button></div>'
+      +   '<div class="place-msg' + (placeCoords ? ' ok' : '') + '" id="i-place-note">' + placeNoteText() + '</div>'
+      +   '<div class="place-results" id="i-place-results"></div>'
+      + '</div>'
       + '<div class="field"><label>메모 (예약번호 · 교통편)</label><textarea id="i-memo" rows="2" placeholder="예: 레기오젯 08:00 · 좌석 예약">' + esc(it ? it.memo : '') + '</textarea></div>'
       + '<div class="field"><label>금액 (선택)</label><div class="amount-row">'
       + '<input id="i-amount" type="number" inputmode="numeric" value="' + (e && e.amount ? e.amount : '') + '" placeholder="0">'
@@ -1137,11 +1376,86 @@
     openSheet(html, 'itin');
   }
 
+  /* ================= place search (Nominatim) ================= */
+  function placeNoteText() {
+    if (placeCoords) {
+      return '📍 ' + placeCoords.place + ' · ' + Number(placeCoords.lat).toFixed(4) + ', ' + Number(placeCoords.lng).toFixed(4);
+    }
+    return '위치 찾기를 누르면 지도에 표시됩니다.';
+  }
+  function refreshPlaceNote() {
+    var n = $('#i-place-note');
+    if (!n) return;
+    n.className = 'place-msg' + (placeCoords ? ' ok' : '');
+    n.textContent = placeNoteText();
+  }
+  function findPlace() {
+    var inp = $('#i-place');
+    var box = $('#i-place-results');
+    var q = ((inp && inp.value) || '').trim();
+    if (!q) {
+      if (box) box.innerHTML = '<div class="place-msg">장소 이름을 먼저 입력해 주세요.</div>';
+      if (inp) inp.focus();
+      return;
+    }
+    if (box) box.innerHTML = '<div class="place-msg">위치를 찾는 중…</div>';
+    geocodeSearch(q).then(function (list) {
+      var now = $('#i-place-results');
+      if (!now) return;
+      placeResults = Array.isArray(list) ? list.slice(0, 5) : [];
+      if (!placeResults.length) {
+        now.innerHTML = '<div class="place-msg">검색 결과가 없어요. 영문·현지어 이름으로 다시 시도해 보세요.</div>';
+        return;
+      }
+      now.innerHTML = placeResults.map(function (c, idx) {
+        return '<button class="place-opt" data-act="pick-place" data-i="' + idx + '" type="button">'
+          + '<b>' + esc(shortPlaceLabel(c)) + '</b>'
+          + '<span>' + esc(c.display_name || '') + '</span></button>';
+      }).join('');
+    }).catch(function () {
+      var now = $('#i-place-results');
+      if (now) now.innerHTML = '<div class="place-msg">위치를 찾지 못했어요. 잠시 후 다시 시도해 주세요.</div>';
+    });
+  }
+  function pickPlace(idx) {
+    var c = placeResults[Number(idx)];
+    if (!c) return;
+    var label = shortPlaceLabel(c);
+    var lat = numOrNull(c.lat), lng = numOrNull(c.lon);
+    if (lat === null || lng === null) return;
+    placeCoords = { place: label, lat: lat, lng: lng };
+    var inp = $('#i-place');
+    if (inp) inp.value = label;
+    var box = $('#i-place-results');
+    if (box) box.innerHTML = '';
+    refreshPlaceNote();
+    toast('위치를 저장했어요.');
+  }
+  // 저장할 때 좌표가 없으면 조용히 한 번 찾아본다 (실패해도 일정 저장은 그대로)
+  function autoPlace(it, place) {
+    geocodeSearch(place).then(function (list) {
+      var c = Array.isArray(list) && list[0];
+      if (!c || !it) return;
+      if (it.place !== place || hasCoords(it)) return;
+      var lat = numOrNull(c.lat), lng = numOrNull(c.lon);
+      if (lat === null || lng === null) return;
+      it.lat = lat; it.lng = lng;
+      var t = activeTrip();
+      if (t) touch(t);
+      saveLocal();
+      if (view === 'schedule' && selDay === it.date && !$('#sheetRoot').classList.contains('open')) {
+        render();
+      }
+    }).catch(function () {});
+  }
+
   function saveItin(t, id) {
     var date = ($('#i-date') || {}).value;
     var time = ($('#i-time') || {}).value || '';
     var title = (($('#i-title') || {}).value || '').trim();
     var memo = (($('#i-memo') || {}).value || '').trim();
+    var place = (($('#i-place') || {}).value || '').trim();
+    var coords = (place && placeCoords && placeCoords.place === place) ? placeCoords : null;
     var amount = Number((($('#i-amount') || {}).value || '0').replace(/[^\d.]/g, '')) || 0;
     var currency = ($('#i-currency') || {}).value || 'KRW';
     var category = ($('#i-cat') || {}).value || '기타';
@@ -1154,8 +1468,15 @@
 
     if (it) {
       it.date = date; it.time = time; it.title = title; it.memo = memo; it.status = status;
+      it.place = place;
+      it.lat = coords ? coords.lat : null;
+      it.lng = coords ? coords.lng : null;
     } else {
-      it = { id: uid('i'), date: date, time: time, title: title, memo: memo, status: status, expenseId: null };
+      it = {
+        id: uid('i'), date: date, time: time, title: title, memo: memo, status: status,
+        place: place, lat: coords ? coords.lat : null, lng: coords ? coords.lng : null,
+        expenseId: null
+      };
       t.itinerary.push(it);
     }
 
@@ -1177,6 +1498,7 @@
     touch(t);
     selDay = date;
     save(); closeSheet(); render(); toast(id ? '일정을 저장했어요.' : '일정을 추가했어요.');
+    if (place && !coords) autoPlace(it, place);
   }
 
   function deleteItin(t, id) {
@@ -1523,6 +1845,19 @@
         openItinForm(t, id); return;
       case 'save-itin': if (t) saveItin(t, id); return;
       case 'del-itin': if (t) deleteItin(t, id); return;
+      case 'find-place': findPlace(); return;
+      case 'pick-place': pickPlace(el.getAttribute('data-i')); return;
+      case 'toggle-map':
+        mapCollapsed = !mapCollapsed;
+        var card = $('#mapCard');
+        if (card) card.classList.toggle('collapsed', mapCollapsed);
+        var tog = $('#mcTog');
+        if (tog) tog.textContent = mapCollapsed ? '펼치기' : '접기';
+        var mbody = $('#mcBody');
+        if (mbody) mbody.style.display = mapCollapsed ? 'none' : '';
+        if (mapCollapsed) destroyMap();
+        else mountDayMap(t);
+        return;
       case 'add-exp': if (t) openExpForm(t, null); return;
       case 'edit-exp': if (t) openExpForm(t, id); return;
       case 'save-exp': if (t) saveExp(t, id); return;
@@ -1600,6 +1935,9 @@
   }
 
   document.addEventListener('click', function (e) {
+    // 구글 지도 링크는 앱 동작을 가로채지 않고 새 탭으로 그대로 열린다
+    var gmap = e.target.closest ? e.target.closest('a[data-gmap]') : null;
+    if (gmap) return;
     var tabBtn = e.target.closest ? e.target.closest('[data-tab]') : null;
     if (tabBtn && !e.target.closest('[data-act]')) {
       view = tabBtn.getAttribute('data-tab');
@@ -1627,6 +1965,14 @@
   document.addEventListener('input', function (e) {
     var tgt = e.target;
     if (!tgt || !tgt.id) return;
+    if (tgt.id === 'i-place') {
+      var val = String(tgt.value || '').trim();
+      if (placeCoords && placeCoords.place !== val) {
+        placeCoords = null;
+        refreshPlaceNote();
+      }
+      return;
+    }
     if (tgt.id === 'e-amount' || tgt.id === 'e-currency') {
       var amt = Number(String((($('#e-amount') || {}).value || '0')).replace(/[^\d.]/g, '')) || 0;
       var cur = ($('#e-currency') || {}).value || 'KRW';
@@ -1646,6 +1992,7 @@
 
   /* ================= boot ================= */
   loadLocal();
+  patchSeedCoords();
   render();
   if (getToken()) {
     pullFromGitHub(true).then(function () { if (S.trips.length) render(); });

@@ -497,14 +497,14 @@
 
   // 예시 여행의 주요 장소 좌표 (OpenStreetMap Nominatim으로 확인한 실좌표)
   var SEED_PLACES = {
-    i1:  { place: '안양역 · 공항리무진 6002', lat: 37.40131, lng: 126.92237 },
-    i1b: { place: '인천국제공항 제1여객터미널', lat: 37.44957, lng: 126.45212 },
-    i2:  { place: '프라하 바츨라프 하벨 공항', lat: 50.10205, lng: 14.27057 },
-    i3:  { place: '구시가지 광장 (크리스마스 마켓)', lat: 50.08745, lng: 14.42097 },
-    i4:  { place: '프라하성 · 성 비투스 대성당', lat: 50.09081, lng: 14.40052 },
-    i4b: { place: '카를교', lat: 50.08649, lng: 14.41137 },
-    i5:  { place: '프라하 플로렌츠 버스터미널', lat: 50.08945, lng: 14.44060 },
-    i6:  { place: '쇤브룬 궁전', lat: 48.18499, lng: 16.31157 }
+    i1:  { title: '안양에서 인천공항으로', place: '안양역 · 공항리무진 6002', lat: 37.40131, lng: 126.92237 },
+    i1b: { title: '인천공항 T1 출발', place: '인천국제공항 제1여객터미널', lat: 37.44957, lng: 126.45212 },
+    i2:  { title: '프라하 공항 도착', place: '프라하 바츨라프 하벨 공항', lat: 50.10205, lng: 14.27057 },
+    i3:  { title: '구시가지 크리스마스 마켓', place: '구시가지 광장 (크리스마스 마켓)', lat: 50.08745, lng: 14.42097 },
+    i4:  { title: '프라하성 · 성 비투스 대성당', place: '프라하성 · 성 비투스 대성당', lat: 50.09081, lng: 14.40052 },
+    i4b: { title: '카를교 · 크리스마스 야경', place: '카를교', lat: 50.08649, lng: 14.41137 },
+    i5:  { title: '프라하 → 빈 이동', place: '프라하 플로렌츠 버스터미널', lat: 50.08945, lng: 14.44060 },
+    i6:  { title: '쇤브룬 궁전 가이드 투어', place: '쇤브룬 궁전', lat: 48.18499, lng: 16.31157 }
   };
 
   /* ================= state ================= */
@@ -793,7 +793,8 @@
       if (t.id !== 't-europe-2026') return;
       t.itinerary.forEach(function (i) {
         var c = SEED_PLACES[i.id];
-        if (!c || hasCoords(i) || i.place) return;
+        // 사용자가 고친 일정이면 건드리지 않는다: 제목이 예시 그대로이고 장소가 비어 있을 때만 채운다
+        if (!c || hasCoords(i) || i.place || i.title !== c.title) return;
         i.place = c.place; i.lat = c.lat; i.lng = c.lng;
         t.updatedAt = nowISO();
       });

@@ -33,7 +33,7 @@
     font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
     -webkit-text-size-adjust:100%;
   }
-  button{font-family:inherit;color:inherit}
+  button{font-family:inherit;color:inherit;touch-action:manipulation}
   .app{max-width:480px;margin:0 auto;padding:24px 18px calc(104px + env(safe-area-inset-bottom))}
 
   /* ---------- header ---------- */
@@ -609,7 +609,8 @@
       budget: 4500000,
       updatedAt: nowISO(),
       itinerary: [
-        { id: 'i1', date: '2026-12-24', time: '23:00', title: '인천공항 T1 출발', memo: '핀란드항공 AY42 · 예약 확정', status: 'confirmed', expenseId: 'e1' },
+        { id: 'i1', date: '2026-12-24', time: '18:30', title: '안양에서 인천공항으로', memo: '공항리무진 6002 · 약 1시간 40분', status: 'planned', expenseId: 'e8' },
+        { id: 'i1b', date: '2026-12-24', time: '23:00', title: '인천공항 T1 출발', memo: '핀란드항공 AY42 · 예약 확정', status: 'confirmed', expenseId: 'e1' },
         { id: 'i2', date: '2026-12-25', time: '08:35', title: '프라하 공항 도착', memo: '공항버스 AE 탑승 → 시내 이동', status: 'planned', expenseId: 'e2' },
         { id: 'i3', date: '2026-12-25', time: '14:00', title: '구시가지 크리스마스 마켓', memo: '체크인 후 천문시계 · 마켓 산책', status: 'planned', expenseId: null },
         { id: 'i4', date: '2026-12-26', time: '09:30', title: '프라하성 · 성 비투스 대성당', memo: '오전 입장 · 3시간 예상', status: 'planned', expenseId: 'e4' },
@@ -623,7 +624,8 @@
         { id: 'e4', itinId: 'i4', date: '2026-12-26', title: '프라하성 입장권', amount: 350, currency: 'CZK', category: '입장권', status: 'planned', note: '성 비투스 포함' },
         { id: 'e5', itinId: 'i5', date: '2026-12-27', title: '프라하 → 빈 버스', amount: 20, currency: 'EUR', category: '교통', status: 'confirmed', note: '레기오젯' },
         { id: 'e6', itinId: 'i6', date: '2026-12-29', title: '쇤브룬 궁전 투어', amount: 29, currency: 'EUR', category: '입장권', status: 'confirmed', note: '오전 10시' },
-        { id: 'e7', itinId: null, date: '2026-12-28', title: '빈 숙소 3박', amount: 480000, currency: 'KRW', category: '숙박', status: 'confirmed', note: '링슈트라세 인근' }
+        { id: 'e7', itinId: null, date: '2026-12-28', title: '빈 숙소 3박', amount: 480000, currency: 'KRW', category: '숙박', status: 'confirmed', note: '링슈트라세 인근' },
+        { id: 'e8', itinId: 'i1', date: '2026-12-24', title: '공항리무진 6002', amount: 16000, currency: 'KRW', category: '교통', status: 'planned', note: '안양 → 인천공항' }
       ],
       checks: [
         { id: 'c1', text: '여권 유효기간 6개월 이상 확인', done: true },
@@ -823,7 +825,7 @@
     if (opts && opts.limit) cats = cats.slice(0, opts.limit);
     return '<div class="card receipt">'
       + '<div class="r-title"><b>경비 요약</b><span>영수증</span></div>'
-      + '<div class="r-row"><span>총 여행 예산</span><b>' + wonKRW(t.budget) + '</b></div>'
+      + '<div class="r-row" data-act="edit-budget" style="cursor:pointer"><span>총 여행 예산</span><b>' + wonKRW(t.budget) + '</b></div>'
       + '<div class="r-row"><span>확정 지출</span><b class="neg">-' + wonKRW(s.confirmed) + '</b></div>'
       + (s.planned ? '<div class="r-row"><span>예정 지출</span><b class="neg" style="opacity:.75">-' + wonKRW(s.planned) + '</b></div>' : '')
       + '<div class="r-perf"></div>'
@@ -1119,7 +1121,9 @@
       + '<div class="two"><div class="field"><label>날짜</label><select id="i-date">'
       + days.map(function (d, idx) {
           return '<option value="' + d + '"' + (d === curDate ? ' selected' : '') + '>Day ' + (idx + 1) + ' · ' + mdShort(d) + ' (' + WD[parseYmd(d).getDay()] + ')</option>';
-        }).join('') + '</select></div>'
+        }).join('')
+      + (days.indexOf(curDate) < 0 ? '<option value="' + curDate + '" selected>기간 밖 · ' + dotted(curDate) + '</option>' : '')
+      + '</select></div>'
       + '<div class="field"><label>시간</label><input id="i-time" type="time" value="' + esc(it ? it.time : '09:00') + '"></div></div>'
       + '<div class="field"><label>일정</label><input id="i-title" type="text" value="' + esc(it ? it.title : '') + '" placeholder="예: 프라하성 입장"></div>'
       + '<div class="field"><label>메모 (예약번호 · 교통편)</label><textarea id="i-memo" rows="2" placeholder="예: 레기오젯 08:00 · 좌석 예약">' + esc(it ? it.memo : '') + '</textarea></div>'

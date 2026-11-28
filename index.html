@@ -80,6 +80,30 @@
     display:block;margin:7px 2px 0 auto;background:none;border:0;padding:4px 2px;
     font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;
   }
+  /* ---------- share ---------- */
+  .trip-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 2px 0}
+  .act-link{background:none;border:0;padding:4px 2px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .share-link-btn{
+    display:inline-flex;align-items:center;gap:5px;min-width:0;background:none;border:0;padding:4px 2px;
+    font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;
+  }
+  .share-link-btn .sl-ico{width:6px;height:6px;border-radius:50%;background:#C9C2B4;flex:0 0 auto}
+  .share-link-btn.on{color:var(--green)}
+  .share-link-btn.on .sl-ico{background:#5F7F63}
+  .share-link-btn.busy .sl-ico{background:#C9A227}
+  .share-link-btn.off{color:var(--terra)}
+  .share-link-btn.off .sl-ico{background:var(--terra)}
+  .share-link-btn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .share-link{margin-bottom:2px}
+  .share-link input{
+    width:100%;border:1px solid var(--line);background:var(--surface);border-radius:11px;
+    padding:11px 12px;font:inherit;font-size:12.5px;color:var(--ink);letter-spacing:.005em;
+  }
+  .share-state{display:flex;align-items:center;gap:6px;margin:9px 2px 2px;font-size:11.5px;color:var(--muted)}
+  .share-state .s-dot{width:6px;height:6px;border-radius:50%;background:#5F7F63;flex:0 0 auto}
+  .share-state .s-dot.err{background:var(--terra)}
+  .share-code{margin:7px 2px 0;font-size:11px;color:var(--faint);letter-spacing:.01em}
+  .share-code b{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;font-variant-numeric:tabular-nums}
 
   /* ---------- section headings ---------- */
   .day-head{display:flex;align-items:baseline;justify-content:space-between;margin:24px 2px 8px}
@@ -241,6 +265,7 @@
   .tm-codes{display:flex;align-items:baseline;gap:7px;margin-top:6px}
   .tm-codes b{font-family:"Song Myung",serif;font-size:17px;font-weight:400;letter-spacing:.01em}
   .tm-codes i{font-style:normal;color:#B9B2A2;font-size:12px}
+  .tm-shared{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--green);background:var(--green-soft);border-radius:999px;padding:3px 8px;letter-spacing:.01em}
   .tm-meta{margin-top:3px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
   .tm-meta .dot{color:#C9C2B4;margin:0 4px}
   .group-label{font-size:11px;font-weight:700;letter-spacing:.055em;color:var(--faint);margin:22px 2px 8px}
@@ -486,6 +511,13 @@
   var GH_FILE = 'travel-data.json';
   var DEFAULT_REPO = 'rzc8t5h2vj-hue/travel-log';
 
+  /* ===== 친구와 실시간 공유 (Supabase) ===== */
+  var SUPABASE_URL = 'https://hzijetdqqmxdyenwdwgc.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_OIlW9WOKhNASHChh-TywFQ_X-Q86NLG';
+  var SHARE_TABLE = 'shared_trips';
+  var SHARE_POLL_MS = 4000;
+  var SHARE_BASE = 'https://rzc8t5h2vj-hue.github.io/travel-log/';
+
   var CUR = [
     { c: 'KRW', s: '₩', n: '원' },
     { c: 'EUR', s: '€', n: '유로' },
@@ -705,6 +737,9 @@
       itinerary: [],
       expenses: [],
       checks: [],
+      shareId: t.shareId || null,
+      shareRev: t.shareRev || null,
+      shareBase: t.shareBase || null,
       updatedAt: t.updatedAt || nowISO()
     };
     (t.itinerary || []).forEach(function (i) {
@@ -853,6 +888,7 @@
   function save() {
     saveLocal();
     schedulePush();
+    scheduleSharePush();
   }
 
   function activeTrip() {
@@ -923,6 +959,7 @@
       else v.innerHTML = checksHTML(t);
     }
     $$('.tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === view); });
+    ensureSharePolling();
   }
 
   function tripHeaderHTML(t) {
@@ -939,7 +976,12 @@
       +   '</div>'
       +   '<div class="pass-meta"><span>' + dateRange(t) + '</span><span>' + esc(t.cities || '') + '</span></div>'
       + '</div>'
-      + '<button class="link-edit" data-act="edit-trip" data-id="' + esc(t.id) + '" type="button">여행 정보 수정</button>';
+      + '<div class="trip-actions">'
+      +   '<button class="share-link-btn' + (t.shareId ? ' on' : '') + '" id="shareStatusBtn" data-act="open-share" type="button" aria-label="여행 공유">'
+      +     '<span class="sl-ico"></span><span id="shareStatusText">' + esc(t.shareId ? shareLabelFor(t) : '친구와 공유') + '</span>'
+      +   '</button>'
+      +   '<button class="act-link" data-act="edit-trip" data-id="' + esc(t.id) + '" type="button">여행 정보 수정</button>'
+      + '</div>';
   }
 
   function scheduleHTML(t) {
@@ -1179,7 +1221,8 @@
       return '<div class="trip-mini' + (t.id === S.activeTripId ? ' active' : '') + '" data-act="select-trip" data-id="' + esc(t.id) + '">'
         + '<div class="tm-top"><span class="tm-title">' + esc(t.title) + '</span>'
         + '<span class="tm-badge ' + cls + '">' + esc(dday(t)) + '</span></div>'
-        + '<div class="tm-codes"><b>' + esc(t.from || '—') + '</b><i>→</i><b>' + esc(t.to || '—') + '</b></div>'
+        + '<div class="tm-codes"><b>' + esc(t.from || '—') + '</b><i>→</i><b>' + esc(t.to || '—') + '</b>'
+        + (t.shareId ? '<span class="tm-shared">공유 중</span>' : '') + '</div>'
         + '<div class="tm-meta">' + dateRange(t) + (t.cities ? '<span class="dot">·</span>' + esc(t.cities) : '')
         + '<span class="dot">·</span>' + wonKRW(totals(t).spent) + '</div>'
         + '</div>';
@@ -1242,6 +1285,7 @@
     $('#sheetRoot').classList.remove('open');
     $('#sheetBody').innerHTML = '';
     sheetKind = null;
+    setTimeout(flushSharePending, 0);
   }
 
   function segHTML(id, value, aLabel, bLabel, aVal, bVal) {
@@ -1355,6 +1399,14 @@
     for (var k = 0; k < S.trips.length; k++) if (S.trips[k].id === id) i = k;
     if (i < 0) return;
     var t = S.trips[i];
+    if (t.shareId && supaReady()) {
+      var sid = t.shareId;
+      if (sharePushTimers[sid]) { clearTimeout(sharePushTimers[sid]); sharePushTimers[sid] = null; }
+      fetch(supaBase() + '/rest/v1/' + SHARE_TABLE + '?id=eq.' + encodeURIComponent(sid), {
+        method: 'DELETE', headers: supaHeaders({ 'Prefer': 'return=minimal' }), cache: 'no-store'
+      }).catch(function () {});
+      delete shareStateMap[sid]; delete shareLastAt[sid]; delete shareDirty[sid];
+    }
     S.trips.splice(i, 1);
     if (S.deletedIds.indexOf(t.id) < 0) S.deletedIds.push(t.id);
     if (S.activeTripId === t.id) S.activeTripId = S.trips.length ? S.trips[0].id : '';
@@ -1641,7 +1693,7 @@
       rates: S.rates,
       ratesAt: S.ratesAt,
       deletedIds: S.deletedIds,
-      trips: S.trips
+      trips: S.trips.map(shareSnapshot)
     };
   }
 
@@ -1802,6 +1854,498 @@
     openSheet(html, 'sync');
   }
 
+  /* ================= 친구와 실시간 공유 ================= */
+  var sharePollTimer = null;
+  var shareTickTimer = null;
+  var sharePushTimers = {};   // shareId -> debounce timer
+  var shareStateMap = {};     // shareId -> 'synced' | 'syncing' | 'error'
+  var shareLastAt = {};       // shareId -> 마지막 동기화 시각(ms)
+  var shareDirty = {};        // shareId -> 내 변경을 아직 서버에 못 올렸음
+  var sharePending = null;    // 입력 중이라 미뤄 둔 shareId
+
+  function supaReady() { return !!(SUPABASE_URL && SUPABASE_ANON_KEY); }
+  function supaBase() { return String(SUPABASE_URL || '').replace(/\/+$/, ''); }
+  function shareUrl(sid) { return SHARE_BASE + '?share=' + encodeURIComponent(sid); }
+  function supaHeaders(extra) {
+    var h = {
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'Cache-Control': 'no-cache'
+    };
+    return Object.assign(h, extra || {});
+  }
+  function newShareId() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    var rnd = new Uint8Array(8), out = '', i;
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(rnd);
+    else for (i = 0; i < 8; i++) rnd[i] = Math.floor(Math.random() * 256);
+    for (i = 0; i < 8; i++) out += chars.charAt(rnd[i] % chars.length);
+    return out;
+  }
+
+  function shareSetState(sid, st) {
+    shareStateMap[sid] = st;
+    if (st === 'synced') shareLastAt[sid] = Date.now();
+    updateShareUI();
+  }
+
+  function shareAgoText(ms) {
+    if (!ms) return '';
+    var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+    if (s < 20) return '방금 전';
+    if (s < 60) return s + '초 전';
+    var m = Math.round(s / 60);
+    if (m < 60) return m + '분 전';
+    return Math.round(m / 60) + '시간 전';
+  }
+
+  function shareLabelFor(t) {
+    if (!t || !t.shareId) return '친구와 공유';
+    var st = shareStateMap[t.shareId];
+    if (st === 'syncing') return '공유 중 · 동기화 중…';
+    if (st === 'error') return '공유 중 · 오프라인';
+    var ago = shareAgoText(shareLastAt[t.shareId]);
+    return '공유 중' + (ago ? ' · ' + ago + ' 동기화' : ' · 연결됨');
+  }
+
+  function updateShareUI() {
+    var t = activeTrip();
+    var btn = $('#shareStatusBtn');
+    if (!btn) return;
+    var shared = !!(t && t.shareId);
+    var st = shared ? (shareStateMap[t.shareId] || '') : '';
+    btn.classList.toggle('on', shared);
+    btn.classList.toggle('busy', st === 'syncing');
+    btn.classList.toggle('off', st === 'error');
+    var txt = $('#shareStatusText');
+    if (txt) txt.textContent = shareLabelFor(t);
+  }
+
+  function shareTripPayload(t) {
+    var data = JSON.parse(JSON.stringify(t));
+    data.shareId = t.shareId;
+    delete data.shareRev;
+    delete data.shareBase;
+    return data;
+  }
+
+  /* 마지막으로 서버와 맞춘 내용(3-way 병합의 기준) */
+  function shareSnapshot(t) {
+    var c = JSON.parse(JSON.stringify(t));
+    delete c.shareBase;
+    delete c.shareRev;
+    delete c.shareId;
+    return c;
+  }
+  function shareSetBase(t) {
+    try { t.shareBase = JSON.stringify(shareSnapshot(t)); } catch (e) { t.shareBase = null; }
+  }
+
+  function shareIndex(arr) {
+    var m = {};
+    (arr || []).forEach(function (x) { if (x && x.id) m[x.id] = x; });
+    return m;
+  }
+
+  // 같은 목록을 기준(base)·내 것(local)·상대 것(remote) 세 벌로 비교해 합친다.
+  // 내가 손대지 않은 항목은 상대 것을 쓰고, 내가 고친 항목은 내 것을 남긴다.
+  function shareMergeList(baseArr, localArr, remoteArr) {
+    var b = shareIndex(baseArr), l = shareIndex(localArr), r = shareIndex(remoteArr);
+    var ids = [];
+    (remoteArr || []).forEach(function (x) { if (x && x.id && ids.indexOf(x.id) < 0) ids.push(x.id); });
+    (localArr || []).forEach(function (x) { if (x && x.id && ids.indexOf(x.id) < 0) ids.push(x.id); });
+    var out = [];
+    ids.forEach(function (id) {
+      var inB = !!b[id], inL = !!l[id], inR = !!r[id];
+      if (inL && inR) {
+        if (inB && JSON.stringify(l[id]) === JSON.stringify(b[id])) out.push(r[id]);
+        else out.push(l[id]);
+      } else if (inL && !inR) {
+        if (!inB) out.push(l[id]);
+      } else if (!inL && inR) {
+        if (!inB) out.push(r[id]);
+      }
+    });
+    return out;
+  }
+
+  function shareMerge(base, local, remote) {
+    var out = JSON.parse(JSON.stringify(remote || {}));
+    ['title', 'start', 'end', 'from', 'to', 'cities', 'budget'].forEach(function (k) {
+      var was = base ? base[k] : undefined;
+      if (JSON.stringify(local[k]) !== JSON.stringify(was)) out[k] = local[k];
+    });
+    out.itinerary = shareMergeList(base && base.itinerary, local.itinerary, remote.itinerary);
+    out.expenses = shareMergeList(base && base.expenses, local.expenses, remote.expenses);
+    out.checks = shareMergeList(base && base.checks, local.checks, remote.checks);
+    out.updatedAt = local.updatedAt || remote.updatedAt;
+    return out;
+  }
+
+  function pushSharedTrip(t) {
+    if (!supaReady() || !t || !t.shareId) return Promise.resolve(false);
+    var sid = t.shareId;
+    shareSetState(sid, 'syncing');
+    var rowUrl = supaBase() + '/rest/v1/' + SHARE_TABLE + '?id=eq.' + encodeURIComponent(sid) + '&select=data,updated_at';
+    // 보내기 전에 서버 것을 한 번 보고, 상대가 먼저 고쳤으면 합쳐서 올린다
+    return fetch(rowUrl, { headers: supaHeaders(), cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : []; })
+      .catch(function () { return []; })
+      .then(function (rows) {
+        var row = rows && rows[0];
+        if (row && t.shareBase) {
+          var rev = Date.parse(row.updated_at) || 0;
+          var mine = Date.parse(t.shareRev || '') || 0;
+          if (rev > mine) {
+            try {
+              var merged = shareMerge(JSON.parse(t.shareBase), shareSnapshot(t), row.data || {});
+              var nt = normalizeTrip(merged);
+              nt.id = t.id;
+              nt.shareId = sid;
+              nt.shareRev = t.shareRev;
+              Object.keys(t).forEach(function (k) { delete t[k]; });
+              Object.keys(nt).forEach(function (k) { t[k] = nt[k]; });
+              if (!isEditingSheet()) render();
+            } catch (e) {}
+          }
+        }
+        var iso = new Date().toISOString();
+        return fetch(supaBase() + '/rest/v1/' + SHARE_TABLE + '?on_conflict=id', {
+          method: 'POST',
+          headers: supaHeaders({ 'Prefer': 'resolution=merge-duplicates,return=representation' }),
+          body: JSON.stringify([{ id: sid, data: shareTripPayload(t), updated_at: iso }]),
+          cache: 'no-store'
+        }).then(function (res) {
+          if (!res.ok) throw new Error('status ' + res.status);
+          return res.json().catch(function () { return null; });
+        }).then(function (saved) {
+          var srow = saved && saved[0];
+          t.shareRev = (srow && srow.updated_at) || iso;
+          shareSetBase(t);
+          shareDirty[sid] = false;
+          shareSetState(sid, 'synced');
+          saveLocal();
+          if (sharePending === sid) { sharePending = null; pullSharedTrip(sid); }
+          return true;
+        });
+      }).catch(function () {
+        shareSetState(sid, 'error');
+        return false;
+      });
+  }
+
+  function shareTripOf(sid) {
+    for (var i = 0; i < S.trips.length; i++) if (S.trips[i].shareId === sid) return S.trips[i];
+    return null;
+  }
+
+  function scheduleSharePush() {
+    var t = activeTrip();
+    if (!t || !t.shareId || !supaReady()) return;
+    var sid = t.shareId;
+    shareDirty[sid] = true;
+    if (sharePushTimers[sid]) clearTimeout(sharePushTimers[sid]);
+    sharePushTimers[sid] = setTimeout(function () {
+      sharePushTimers[sid] = null;
+      var cur = shareTripOf(sid);
+      if (cur) pushSharedTrip(cur);
+    }, 500);
+  }
+
+  function applySharedData(t, data, iso) {
+    var keepId = t.id;
+    var nt = normalizeTrip(data || {});
+    nt.id = keepId;
+    nt.shareId = t.shareId;
+    nt.shareRev = iso;
+    Object.keys(t).forEach(function (k) { delete t[k]; });
+    Object.keys(nt).forEach(function (k) { t[k] = nt[k]; });
+    shareSetBase(t);
+  }
+
+  function isEditingSheet() {
+    var root = $('#sheetRoot');
+    if (!root || !root.classList.contains('open')) return false;
+    return sheetKind === 'trip' || sheetKind === 'itin' || sheetKind === 'exp' || sheetKind === 'budget';
+  }
+
+  var shareMissing = {};
+
+  function endShareLocally(sid, msg) {
+    var t = shareTripOf(sid);
+    if (!t) return;
+    delete shareStateMap[sid]; delete shareLastAt[sid]; delete shareDirty[sid];
+    var lid = t.id;
+    t.shareId = null;
+    t.shareRev = null;
+    t.shareBase = null;
+    saveLocal();
+    ensureSharePolling();
+    render();
+    if (msg) toast(msg);
+    return lid;
+  }
+
+  function pullSharedTrip(sid, opts) {
+    opts = opts || {};
+    if (!supaReady()) return Promise.resolve('off');
+    var t = shareTripOf(sid);
+    if (!t) return Promise.resolve('no-trip');
+    var url = supaBase() + '/rest/v1/' + SHARE_TABLE
+      + '?id=eq.' + encodeURIComponent(sid) + '&select=data,updated_at';
+    return fetch(url, { headers: supaHeaders(), cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('status ' + res.status);
+        return res.json();
+      }).then(function (rows) {
+        var cur = shareTripOf(sid);
+        if (!cur) return 'no-trip';
+        if (!rows || !rows.length) {
+          if (!shareMissing[sid]) {
+            shareMissing[sid] = true;
+            endShareLocally(sid, '상대가 공유를 해제했어요. 이 기기에 저장된 사본으로 계속 볼 수 있습니다.');
+          }
+          return 'missing';
+        }
+        var row = rows[0];
+        var rev = Date.parse(row.updated_at) || 0;
+        var mine = Date.parse(cur.shareRev || '') || 0;
+        if (rev <= mine) { shareSetState(sid, 'synced'); return 'same'; }
+        // 입력 중이거나 내 변경이 아직 전송 전이면 덮어쓰지 않고 미룬다
+        if (isEditingSheet() || shareDirty[sid]) { sharePending = sid; return 'deferred'; }
+        applySharedData(cur, row.data, row.updated_at);
+        saveLocal();
+        shareSetState(sid, 'synced');
+        if (!isEditingSheet()) render();
+        return 'applied';
+      }).catch(function () {
+        shareSetState(sid, 'error');
+        return 'error';
+      });
+  }
+
+  function flushSharePending() {
+    var sid = sharePending;
+    if (!sid) return;
+    setTimeout(function () {
+      if (sharePushTimers[sid] || shareDirty[sid]) { sharePending = sid; return; }
+      sharePending = null;
+      pullSharedTrip(sid);
+    }, 800);
+  }
+
+  function shareTick() {
+    var t = activeTrip();
+    if (!t || !t.shareId || !supaReady()) return;
+    if (document.hidden) return;
+    if (shareDirty[t.shareId] && !sharePushTimers[t.shareId]) pushSharedTrip(t);
+    pullSharedTrip(t.shareId);
+  }
+
+  function ensureSharePolling() {
+    var t = activeTrip();
+    if (!t || !t.shareId || !supaReady()) {
+      if (sharePollTimer) { clearInterval(sharePollTimer); sharePollTimer = null; }
+      updateShareUI();
+      return;
+    }
+    if (!sharePollTimer) sharePollTimer = setInterval(shareTick, SHARE_POLL_MS);
+    if (!shareTickTimer) shareTickTimer = setInterval(updateShareUI, 15000);
+    if (!shareLastAt[t.shareId] && t.shareRev) shareLastAt[t.shareId] = Date.parse(t.shareRev) || 0;
+    updateShareUI();
+  }
+
+  /* ---------- 공유 모달 ---------- */
+  function openShareSheet(t) {
+    if (!t) return;
+    if (!supaReady()) {
+      openSheet('<h2>여행 공유</h2>'
+        + '<p class="lead">공유 서버 설정이 끝나면 이 버튼으로 친구에게 링크를 보낼 수 있어요. 일정과 지출을 함께 고치는 기능은 그때 열립니다.</p>'
+        + '<button class="btn ghost" data-act="close-sheet" type="button">닫기</button>', 'share');
+      return;
+    }
+    if (!t.shareId) {
+      openSheet('<h2>여행 공유</h2>'
+        + '<p class="lead">링크를 받은 친구는 로그인 없이 이 여행을 함께 볼 수 있어요. 친구가 일정이나 지출을 고치면 내 화면에도 몇 초 안에 자동으로 반영됩니다.</p>'
+        + '<button class="btn primary" data-act="create-share" type="button">공유 링크 만들기</button>'
+        + '<button class="btn ghost" data-act="close-sheet" type="button">닫기</button>', 'share');
+      return;
+    }
+    var url = shareUrl(t.shareId);
+    var st = shareStateMap[t.shareId];
+    openSheet('<h2>친구와 공유 중</h2>'
+      + '<p class="lead">아래 링크를 보내면 친구도 같은 여행을 보며 일정·지출을 함께 적을 수 있어요.</p>'
+      + '<div class="share-link"><input id="shareLinkInput" type="text" readonly value="' + esc(url) + '">'
+      +   '<div class="share-code">공유 코드 <b>' + esc(t.shareId) + '</b></div></div>'
+      + '<div class="share-state"><span class="s-dot' + (st === 'error' ? ' err' : '') + '"></span><span>' + esc(shareLabelFor(t)) + '</span></div>'
+      + '<button class="btn primary" data-act="copy-share" type="button">링크 복사</button>'
+      + (navigator.share ? '<button class="btn ghost" data-act="native-share" type="button">다른 앱으로 보내기</button>' : '')
+      + '<button class="btn danger" data-act="ask-unshare" data-id="' + esc(t.id) + '" type="button">공유 해제</button>'
+      + '<button class="btn ghost" data-act="close-sheet" type="button">닫기</button>', 'share');
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyShareLink(t) {
+    if (!t || !t.shareId) return;
+    var url = shareUrl(t.shareId);
+    var done = function () { toast('공유 링크를 복사했어요.'); };
+    var fail = function () {
+      var inp = $('#shareLinkInput');
+      if (inp) { inp.focus(); inp.select(); }
+      toast('링크를 길게 눌러 복사해 주세요.');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(function () {
+        if (legacyCopy(url)) done(); else fail();
+      });
+    } else if (legacyCopy(url)) {
+      done();
+    } else {
+      fail();
+    }
+  }
+
+  function nativeShare(t) {
+    if (!t || !t.shareId) return;
+    var url = shareUrl(t.shareId);
+    if (!navigator.share) { copyShareLink(t); return; }
+    navigator.share({
+      title: t.title || '여행 공유',
+      text: (t.title || '여행') + ' 함께 보기',
+      url: url
+    }).catch(function () {});
+  }
+
+  function createShare(t) {
+    if (!t || !supaReady()) return;
+    var sid = newShareId();
+    t.shareId = sid;
+    t.shareRev = null;
+    shareDirty[sid] = true;
+    touch(t);
+    // iOS Safari는 사용자가 누른 순간에만 클립보드에 쓸 수 있어서 업로드 전에 먼저 복사한다
+    copyShareLink(t);
+    saveLocal();
+    render();
+    pushSharedTrip(t).then(function (ok) {
+      if (!ok) {
+        if (sharePushTimers[sid]) { clearTimeout(sharePushTimers[sid]); sharePushTimers[sid] = null; }
+        t.shareId = null;
+        t.shareRev = null;
+        delete shareDirty[sid];
+        saveLocal();
+        render();
+        toast('공유를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      saveLocal();
+      render();
+      ensureSharePolling();
+      openShareSheet(t);
+    });
+  }
+
+  function askUnshare(t) {
+    if (!t) return;
+    openSheet('<h2>공유를 해제할까요?</h2>'
+      + '<p class="lead">친구가 받은 링크는 더 이상 열리지 않고, 함께 고친 내용도 서버에서 지워집니다. 내 기기에 있는 여행 기록은 그대로 남아요.</p>'
+      + '<button class="btn danger" data-act="do-unshare" data-id="' + esc(t.id) + '" type="button">공유 해제</button>'
+      + '<button class="btn ghost" data-act="close-sheet" type="button">취소</button>', 'unshare');
+  }
+
+  function unshareTrip(id) {
+    var t = tripById(id);
+    if (!t || !t.shareId) { closeSheet(); return; }
+    var sid = t.shareId;
+    if (sharePushTimers[sid]) { clearTimeout(sharePushTimers[sid]); sharePushTimers[sid] = null; }
+    var finish = function (ok) {
+      t.shareId = null;
+      t.shareRev = null;
+      delete shareStateMap[sid];
+      delete shareLastAt[sid];
+      delete shareDirty[sid];
+      saveLocal();
+      closeSheet();
+      render();
+      ensureSharePolling();
+      toast(ok ? '공유를 해제했어요.' : '서버에서 지우지 못했어요. 이 기기에서만 연결을 끊었습니다.');
+    };
+    if (!supaReady()) { finish(false); return; }
+    fetch(supaBase() + '/rest/v1/' + SHARE_TABLE + '?id=eq.' + encodeURIComponent(sid), {
+      method: 'DELETE',
+      headers: supaHeaders({ 'Prefer': 'return=minimal' }),
+      cache: 'no-store'
+    }).then(function (res) { finish(res.ok); }).catch(function () { finish(false); });
+  }
+
+  /* ---------- 공유 링크로 들어오기 ---------- */
+  function shareCodeFromUrl() {
+    try {
+      var c = new URLSearchParams(location.search).get('share') || '';
+      return /^[A-Za-z0-9_-]{4,40}$/.test(c) ? c : '';
+    } catch (e) { return ''; }
+  }
+
+  function joinSharedTrip(code) {
+    if (!supaReady()) { toast('공유 링크를 여는 기능이 아직 준비되지 않았어요.'); return Promise.resolve(false); }
+    var local = shareTripOf(code);
+    if (local) {
+      S.activeTripId = local.id;
+      view = 'schedule';
+      selDay = null;
+      saveLocal();
+      render();
+      ensureSharePolling();
+      return pullSharedTrip(code).then(function () { ensureSharePolling(); return true; });
+    }
+    var url = supaBase() + '/rest/v1/' + SHARE_TABLE
+      + '?id=eq.' + encodeURIComponent(code) + '&select=data,updated_at';
+    return fetch(url, { headers: supaHeaders(), cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('status ' + res.status);
+        return res.json();
+      }).then(function (rows) {
+        if (!rows || !rows.length) { toast('공유 링크가 만료되었거나 해제되었어요.'); return false; }
+        var row = rows[0];
+        var nt = normalizeTrip(row.data || {});
+        if (tripById(nt.id)) nt.id = uid('t');
+        nt.shareId = code;
+        nt.shareRev = row.updated_at || nowISO();
+        S.trips.push(nt);
+        shareSetBase(nt);
+        S.activeTripId = nt.id;
+        selDay = null;
+        view = 'schedule';
+        saveLocal();
+        render();
+        window.scrollTo(0, 0);
+        ensureSharePolling();
+        toast('공유된 여행을 불러왔어요. 함께 고칠 수 있어요.');
+        return true;
+      }).catch(function () {
+        toast('공유 링크를 불러오지 못했어요. 잠시 후 다시 열어 주세요.');
+        return false;
+      });
+  }
+
   /* ================= backup ================= */
   function downloadBackup() {
     var data = JSON.stringify(payload(), null, 2);
@@ -1927,6 +2471,12 @@
         if (again) again.focus();
         return;
       case 'open-sync': openSync(); return;
+      case 'open-share': if (t) openShareSheet(t); return;
+      case 'create-share': if (t) createShare(t); return;
+      case 'copy-share': if (t) copyShareLink(t); return;
+      case 'native-share': if (t) nativeShare(t); return;
+      case 'ask-unshare': if (t) askUnshare(t); return;
+      case 'do-unshare': unshareTrip(id); return;
       case 'save-token':
         var tok = (($('#gh-token') || {}).value || '').trim();
         var rep = (($('#gh-repo') || {}).value || '').trim() || DEFAULT_REPO;
@@ -2018,11 +2568,26 @@
   loadLocal();
   patchSeedCoords();
   render();
-  if (getToken()) {
+  var bootShareCode = shareCodeFromUrl();
+  if (bootShareCode) {
+    joinSharedTrip(bootShareCode);
+  } else if (getToken()) {
     pullFromGitHub(true).then(function () { if (S.trips.length) render(); });
   }
+  ensureSharePolling();
 
-  window.TRAVEL_DEBUG = { state: function () { return S; } };
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) shareTick();
+  });
+  window.addEventListener('focus', function () { shareTick(); });
+  window.addEventListener('online', function () { shareTick(); });
+
+  window.TRAVEL_DEBUG = {
+    state: function () { return S; },
+    share: function () { return { sid: (activeTrip() || {}).shareId, state: shareStateMap, dirty: shareDirty, last: shareLastAt }; },
+    pull: function () { var t = activeTrip(); return t && t.shareId ? pullSharedTrip(t.shareId) : Promise.resolve('none'); },
+    push: function () { var t = activeTrip(); return t && t.shareId ? pushSharedTrip(t) : Promise.resolve(false); }
+  };
 })();
 </script>
 </body>

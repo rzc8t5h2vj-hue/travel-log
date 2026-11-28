@@ -1684,6 +1684,13 @@
     updateFoot();
   }
 
+  /* GitHub 보관용 썬본(공유 연결 정보는 유지, 병합 기준 썬본만 뺄다) */
+  function shareBackupCopy(t) {
+    var c = JSON.parse(JSON.stringify(t));
+    delete c.shareBase;
+    return c;
+  }
+
   function payload() {
     return {
       app: 'travel-log',
@@ -1693,7 +1700,7 @@
       rates: S.rates,
       ratesAt: S.ratesAt,
       deletedIds: S.deletedIds,
-      trips: S.trips.map(shareSnapshot)
+      trips: S.trips.map(shareBackupCopy)
     };
   }
 
@@ -1725,7 +1732,14 @@
       if (!rt || !rt.id) return;
       var lt = map[rt.id];
       if (!lt || String(rt.updatedAt || '') > String(lt.updatedAt || '')) {
-        map[rt.id] = normalizeTrip(rt);
+        var nt = normalizeTrip(rt);
+        // 서버에서 되가져온 스냅숏에 공유 연결 정보가 없으면 이 기기의 것을 그대로 둔다
+        if (lt && !nt.shareId && lt.shareId) {
+          nt.shareId = lt.shareId;
+          nt.shareRev = lt.shareRev;
+          nt.shareBase = lt.shareBase;
+        }
+        map[rt.id] = nt;
         changed = true;
       }
     });

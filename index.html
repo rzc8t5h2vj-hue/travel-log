@@ -444,6 +444,7 @@
     background-repeat:no-repeat;background-position:right 13px center;padding-right:32px;
   }
   .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .two.dt{grid-template-columns:1.24fr 1fr}
   .three{display:grid;grid-template-columns:1.4fr .9fr .9fr;gap:9px}
   .amount-row{display:grid;grid-template-columns:1fr 92px;gap:8px}
   .seg{display:flex;gap:6px}
@@ -2140,9 +2141,9 @@
       +   '<div class="place-msg' + (placeCoords ? ' ok' : '') + '" id="i-place-note">' + esc(placeNoteText()) + '</div>'
       +   '<div class="i-quick" id="i-quick"></div>'
       + '</div>'
-      + '<div class="two"><div class="field"><label>날짜</label><select id="i-date">'
+      + '<div class="two dt"><div class="field"><label>날짜</label><select id="i-date">'
       + days.map(function (d, idx) {
-          return '<option value="' + d + '"' + (d === curDate ? ' selected' : '') + '>Day ' + (idx + 1) + ' · ' + mdShort(d) + ' (' + WD[parseYmd(d).getDay()] + ')</option>';
+          return '<option value="' + d + '"' + (d === curDate ? ' selected' : '') + '>Day ' + (idx + 1) + ' · ' + mdShort(d) + '(' + WD[parseYmd(d).getDay()] + ')</option>';
         }).join('')
       + (days.indexOf(curDate) < 0 ? '<option value="' + curDate + '" selected>기간 밖 · ' + dotted(curDate) + '</option>' : '')
       + '</select></div>'

@@ -628,7 +628,7 @@
     padding:9px 9px;font:inherit;font-size:13.5px;color:var(--ink);outline:none;
     -webkit-appearance:none;appearance:none;
   }
-  .sb-add input[type="time"]{font-size:12.5px;padding:9px 6px}
+  .sb-add input[type="text"]#sub-time{font-variant-numeric:tabular-nums;text-align:center;padding:9px 4px}
   .sb-add input:focus{border-color:#A9B8A5;box-shadow:0 0 0 3px rgba(34,60,44,.06)}
   .sb-add button{border:1px solid var(--green);background:var(--green);color:#F5F0E6;border-radius:9px;padding:0 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
   @media(max-width:359px){
@@ -2236,7 +2236,7 @@
       + '<div class="sb-head"><b>세부 일정</b><span id="subCount">' + esc(subCountText()) + '</span></div>'
       + '<div class="sb-list" id="subList">' + subListHTML() + '</div>'
       + '<div class="sb-add">'
-      +   '<input id="sub-time" type="time" aria-label="세부 일정 시간 (선택)">'
+      +   '<input id="sub-time" type="text" inputmode="numeric" maxlength="5" placeholder="10:30" aria-label="세부 일정 시간 (선택)">'
       +   '<input id="sub-text" type="text" placeholder="예: 티켓 발권" aria-label="세부 일정 내용" enterkeyhint="done">'
       +   '<button data-act="sub-add" type="button">추가</button>'
       + '</div></div>';
@@ -2250,13 +2250,29 @@
   function addSubItem() {
     var ti = $('#sub-text');
     var text = ((ti && ti.value) || '').trim();
-    var tm = (($('#sub-time') || {}).value || '').trim();
+    var rawTime = (($('#sub-time') || {}).value || '').trim();
+    var tm = normClock(rawTime);
+    if (rawTime && !tm) { toast('시간은 10:30 처럼 적어 주세요.'); var st = $('#sub-time'); if (st) st.focus(); return; }
     if (!text) { toast('세부 일정 내용을 입력해 주세요.'); if (ti) ti.focus(); return; }
     draftSub.push({ id: uid('d'), time: tm, text: text, done: false });
     refreshSubSec();
     if (ti) { ti.value = ''; ti.focus(); }
     var tEl = $('#sub-time');
     if (tEl) tEl.value = '';
+  }
+  // '1030' · '10:30' · '9' 모두 10:30 · 09:00 형태로 다듬는다 (못 읽으면 빈 값)
+  function normClock(v) {
+    var s = String(v || '').replace(/[^\d:]/g, '').trim();
+    if (!s) return '';
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    var m = s.match(/^(\d{1,2}):?(\d{2})$/);
+    if (m) {
+      var h = Number(m[1]), mi = Number(m[2]);
+      return (h < 24 && mi < 60) ? p2(h) + ':' + p2(mi) : '';
+    }
+    m = s.match(/^(\d{1,2})$/);
+    if (m) { var h2 = Number(m[1]); return h2 < 24 ? p2(h2) + ':00' : ''; }
+    return '';
   }
   function toggleSubItem(n) {
     var s = draftSub[n];

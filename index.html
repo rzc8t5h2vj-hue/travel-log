@@ -220,6 +220,22 @@
   .chip.st{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:10.5px;padding:2px 7px}
   .chip.st.confirmed{border-color:#CBD5C9;color:var(--green);background:#F0F3EE}
   .chip.st.planned{border-color:#EBD3C7;color:var(--terra);background:transparent}
+  /* 장소 카드 안의 세부 일정 */
+  .tl-sub{margin-top:7px;padding-top:7px;border-top:1px dashed #E6DECF}
+  .tl-sub-item{display:flex;align-items:flex-start;gap:5px;padding:1.5px 0;font-size:11.8px;line-height:1.45;color:#5C5A52;word-break:keep-all}
+  .tl-sub-item .sb-mk{
+    flex:0 0 auto;width:12px;height:12px;margin-top:2.5px;border-radius:4px;
+    border:1.4px solid #C9D3C6;display:flex;align-items:center;justify-content:center;
+    font-size:8.5px;line-height:1;color:transparent;
+  }
+  .tl-sub-item .sb-mk.on{background:var(--green);border-color:var(--green);color:#FFFDF9}
+  .tl-sub-item .sb-t{flex:0 0 auto;font-weight:700;color:#3F5F49;font-variant-numeric:tabular-nums}
+  .tl-sub-item.done{color:var(--faint)}
+  .tl-sub-item.done .sb-x{text-decoration:line-through}
+  .tl-sub-item .sb-x{min-width:0}
+  .tl-sub-more{padding:1px 0 0 17px;font-size:10.5px;color:var(--faint)}
+  .chip.sub{background:#EDF1EA;color:#3F5F49}
+  .chip.sub.none{background:transparent;border:1px dashed #DCD3C2;color:var(--faint);font-weight:500}
 
   .empty-day{
     text-align:center;padding:26px 12px;color:var(--muted);font-size:13px;
@@ -576,6 +592,45 @@
   .place-opt span{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .i-quick .btn{margin-top:9px}
+
+  /* ---------- 장소 상세 시트 ---------- */
+  .place-head{background:#F4F7F1;border:1px solid #E3EADD;border-radius:14px;padding:12px 13px 11px;margin:0 0 12px}
+  .ph-name{font-family:"Song Myung",serif;font-size:18px;line-height:1.35;letter-spacing:-.01em;color:var(--ink);word-break:keep-all}
+  .ph-addr{margin-top:3px;font-size:11.5px;line-height:1.45;color:#5F7F63;word-break:keep-all}
+  .ph-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+  .ph-day{font-size:11.5px;font-weight:700;color:#3F5F49;font-variant-numeric:tabular-nums}
+  .ph-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .ph-link{
+    display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid #D8E0D5;
+    border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;color:var(--green);text-decoration:none;
+  }
+  .ph-link .pin-ic{width:9px;height:11px}
+  .sb-sec{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:11px 12px 10px;margin:0 0 14px}
+  .sb-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .sb-head b{font-size:12.5px;font-weight:700;letter-spacing:-.005em;color:var(--ink)}
+  .sb-head span{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .sb-empty{font-size:11.5px;color:var(--faint);line-height:1.45;padding:2px 0 5px;word-break:keep-all}
+  .sb-list .sb-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start;padding:6px 0;border-bottom:1px dashed #EAE3D6}
+  .sb-list .sb-item:last-child{border-bottom:0}
+  .sb-ck{
+    width:22px;height:22px;padding:0;margin:0;border:1.5px solid #CBD5C9;border-radius:6px;
+    background:#FFFDF9;color:transparent;font-size:12px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .sb-ck.on{background:var(--green);border-color:var(--green);color:#FFFDF9}
+  .sb-txt{font-size:13.5px;line-height:1.45;color:var(--ink);word-break:keep-all;align-self:center}
+  .sb-tm{display:inline-block;margin-right:6px;font-size:11.5px;font-weight:700;color:#3F5F49;font-variant-numeric:tabular-nums;vertical-align:1px}
+  .sb-list .sb-item.done .sb-txt{color:var(--faint);text-decoration:line-through}
+  .sb-del{padding:0 2px;margin:0;border:0;background:none;color:#B4AC9C;font-size:17px;line-height:1.2;cursor:pointer;align-self:center}
+  .sb-add{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:6px;margin-top:10px}
+  .sb-add input{
+    width:100%;min-width:0;border:1px solid var(--line);background:#FFFDF9;border-radius:9px;
+    padding:9px 9px;font:inherit;font-size:13.5px;color:var(--ink);outline:none;
+    -webkit-appearance:none;appearance:none;
+  }
+  .sb-add input[type="time"]{font-size:12.5px;padding:9px 6px}
+  .sb-add input:focus{border-color:#A9B8A5;box-shadow:0 0 0 3px rgba(34,60,44,.06)}
+  .sb-add button{border:1px solid var(--green);background:var(--green);color:#F5F0E6;border-radius:9px;padding:0 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
   @media(max-width:359px){
     h1{font-size:24px}
     .pass .code{font-size:26px}
@@ -953,6 +1008,22 @@
   }
 
   /* ================= data model ================= */
+  // 장소 안의 세부 일정: [{ id, time, text, done }] — 예전 자료의 details 이름도 받아 준다
+  function normalizeSubItems(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(function (s) {
+      if (!s) return null;
+      if (typeof s === 'string') s = { text: s };
+      var text = String(s.text || s.title || '').trim();
+      if (!text) return null;
+      return {
+        id: s.id || uid('d'),
+        time: String(s.time || '').trim(),
+        text: text,
+        done: !!s.done
+      };
+    }).filter(Boolean);
+  }
   function normalizeTrip(t) {
     t = t || {};
     var o = {
@@ -982,6 +1053,7 @@
         time: i.time || '',
         title: i.title || '',
         memo: i.memo || '',
+        subItems: normalizeSubItems(i.subItems || i.details),
         status: i.status === 'planned' ? 'planned' : 'confirmed',
         place: i.place || '',
         addr: i.addr || '',
@@ -1398,10 +1470,10 @@
     var body;
     if (!rows.length) {
       body = '<div class="card"><div class="empty-day">이 날은 아직 일정이 없어요'
-        + '<button data-act="add-itin" data-date="' + selDay + '" type="button">＋ 장소·일정 추가</button></div></div>';
+        + '<button data-act="add-itin" data-date="' + selDay + '" type="button">＋ 장소 추가</button></div></div>';
     } else {
       body = '<div class="card tl">' + rows.join('') + '</div>'
-        + '<button class="add-row" data-act="add-itin" data-date="' + selDay + '" type="button">＋ 장소·일정 추가</button>';
+        + '<button class="add-row" data-act="add-itin" data-date="' + selDay + '" type="button">＋ 장소 추가</button>';
     }
 
     return '<div class="days">' + pills + '</div>'
@@ -1547,6 +1619,24 @@
       placeChip = '<a class="tl-place" data-gmap href="' + esc(gmapPlaceHref(i)) + '" target="_blank" rel="noopener">'
         + pinSVG() + '<span>' + esc(label === i.title ? '지도에서 보기' : label) + '</span></a>';
     }
+    // 이 장소 안의 세부 일정 (최대 3줄 + 나머지 개수)
+    var subs = (i.subItems || []).filter(function (s) { return s && (s.text || s.time); });
+    var subDone = subs.filter(function (s) { return s.done; }).length;
+    var subChip = subs.length
+      ? '<span class="chip sub">세부 ' + subDone + '/' + subs.length + '</span>'
+      : '<span class="chip sub none">＋ 세부 일정</span>';
+    var subHTML = '';
+    if (subs.length) {
+      var shown = subs.slice(0, 3);
+      subHTML = '<div class="tl-sub">' + shown.map(function (s) {
+        return '<div class="tl-sub-item' + (s.done ? ' done' : '') + '">'
+          + '<span class="sb-mk' + (s.done ? ' on' : '') + '">✓</span>'
+          + (s.time ? '<span class="sb-t">' + esc(s.time) + '</span>' : '')
+          + '<span class="sb-x">' + esc(s.text) + '</span></div>';
+      }).join('')
+        + (subs.length > shown.length ? '<div class="tl-sub-more">외 ' + (subs.length - shown.length) + '개</div>' : '')
+        + '</div>';
+    }
     return '<div class="tl-row" data-act="edit-itin" data-id="' + esc(i.id) + '">'
       + '<div class="tl-rail"><span class="tl-num' + (planned ? ' planned' : '') + '">' + num + '</span>' + hop + '</div>'
       + '<div class="tl-main">'
@@ -1554,7 +1644,8 @@
       +   (i.time || placeChip ? '<div class="tl-meta">'
             + (i.time ? '<span class="tl-time">' + esc(i.time) + '</span>' : '') + placeChip + '</div>' : '')
       +   (i.memo ? '<div class="tl-memo">' + esc(i.memo) + '</div>' : '')
-      +   '<div class="tl-chips">' + chips + '</div>'
+      +   subHTML
+      +   '<div class="tl-chips">' + chips + subChip + '</div>'
       + '</div>'
       + '<div class="tl-move">'
       +   '<button class="tl-mv" data-act="move-itin" data-id="' + esc(i.id) + '" data-dir="-1" type="button"'
@@ -2016,19 +2107,31 @@
     save(); closeSheet(); render(); toast('여행을 삭제했어요.');
   }
 
-  /* ================= sheets: itinerary ================= */
+  /* ================= sheets: itinerary (장소) ================= */
+  var draftSub = [];          // 장소 상세 시트에서 편집 중인 세부 일정
+  var editItinId = null;      // 지금 열어 둔 장소(일정) id
+
   function openItinForm(t, id, datePreset) {
     var it = id ? t.itinerary.filter(function (i) { return i.id === id; })[0] : null;
     var e = it ? expenseOf(t, it) : null;
     var days = tripDays(t);
     var curDate = it ? it.date : (datePreset || selDay || days[0] || t.start);
     pendingSeg['i-status'] = it ? it.status : 'planned';
+    editItinId = it ? it.id : null;
+    draftSub = it ? (it.subItems || []).map(function (s) {
+      return { id: s.id || uid('d'), time: s.time || '', text: s.text || '', done: !!s.done };
+    }) : [];
     placeCoords = it && hasCoords(it) && it.place
       ? { place: it.place, lat: Number(it.lat), lng: Number(it.lng), addr: it.addr || '' }
       : null;
     placeResults = [];
-    var html = '<h2>' + (it ? '일정 수정' : '장소·일정 추가') + '</h2>'
-      + '<p class="lead">장소를 검색해 고르면 이름·주소·좌표가 함께 채워져요. 추가한 뒤에는 목록의 ↑ ↓로 이동 순서를 바꿀 수 있습니다.</p>'
+    var html = '<h2>' + (it ? '장소 · 세부일정' : '장소 추가') + '</h2>'
+      + '<p class="lead">' + (it
+          ? '이 장소에서 할 일을 세부 일정으로 적어 두면 Day 목록 카드에도 함께 보입니다.'
+          : '장소를 검색해 고르면 이름·주소·좌표가 함께 채워져요. 추가한 장소를 누르면 세부 일정을 적을 수 있습니다.')
+      + '</p>'
+      + (it ? placeHeadHTML(t, it) : '')
+      + (it ? subSecHTML() : '')
       + '<div class="field">'
       +   '<label>장소 검색</label>'
       +   '<div class="place-row"><input id="i-search" type="search" placeholder="예: 프라하성, Charles Bridge" autocomplete="off" enterkeyhint="search">'
@@ -2043,7 +2146,7 @@
         }).join('')
       + (days.indexOf(curDate) < 0 ? '<option value="' + curDate + '" selected>기간 밖 · ' + dotted(curDate) + '</option>' : '')
       + '</select></div>'
-      + '<div class="field"><label>시간</label><input id="i-time" type="time" value="' + esc(it ? it.time : '09:00') + '"></div></div>'
+      + '<div class="field"><label>방문 시간</label><input id="i-time" type="time" value="' + esc(it ? it.time : '09:00') + '"></div></div>'
       + '<div class="field"><label>일정 이름</label><input id="i-title" type="text" value="' + esc(it ? it.title : '') + '" placeholder="예: 프라하성 입장"></div>'
       + '<div class="field"><label>장소 (지도 · 구글 지도)</label>'
       +   '<div class="place-row"><input id="i-place" type="text" value="' + esc(it ? it.place : '') + '" placeholder="예: 인천공항, Charles Bridge" autocomplete="off">'
@@ -2061,6 +2164,110 @@
       + (it ? '<button class="btn danger" data-act="del-itin" data-id="' + esc(it.id) + '" type="button">일정 삭제</button>' : '')
       + '<button class="btn ghost" data-act="close-sheet" type="button">닫기</button>';
     openSheet(html, 'itin');
+  }
+
+  /* ---- 장소 상세 상단: 이름 · 주소 · 지도 · 날짜/상태/비용 요약 ---- */
+  function phMetaInner(t, o) {
+    var idx = tripDays(t).indexOf(o.date);
+    var dayTxt = (idx >= 0 ? 'Day ' + (idx + 1) + ' · ' : '')
+      + mdShort(o.date) + ' (' + WD[parseYmd(o.date).getDay()] + ')'
+      + (o.time ? ' ' + o.time : ' · 시간 미정');
+    var planned = o.status === 'planned';
+    var cost = o.amount
+      ? '<span class="chip cost' + (planned ? ' planned' : '') + '">' + (planned ? '약 ' : '') + esc(moneyText(o.amount, o.currency)) + '</span>'
+      : '<span class="chip cost none">비용 미정</span>';
+    return '<span class="ph-day" id="phDay">' + esc(dayTxt) + '</span>'
+      + '<span class="chip st ' + (planned ? 'planned' : 'confirmed') + '" id="phSt">' + (planned ? '예정' : '확정') + '</span>'
+      + '<span id="phCost">' + cost + '</span>';
+  }
+  function placeHeadHTML(t, it) {
+    var name = it.title || it.place || '장소';
+    var label = it.place || it.title || '';
+    var addr = it.addr ? trimAddr(label, it.addr) : '';
+    var e = expenseOf(t, it);
+    var opts = { date: it.date, time: it.time, status: it.status, amount: (e && e.amount) || 0, currency: (e && e.currency) || 'KRW' };
+    var links = '';
+    if (hasCoords(it) || label) {
+      links = '<div class="ph-links"><a class="ph-link" data-gmap href="' + esc(gmapPlaceHref(it)) + '" target="_blank" rel="noopener">'
+        + pinSVG() + '<span>지도에서 보기 ↗</span></a></div>';
+    }
+    return '<div class="place-head">'
+      + '<div class="ph-name">' + esc(name) + '</div>'
+      + (addr ? '<div class="ph-addr">' + esc(addr) + '</div>' : '')
+      + '<div class="ph-meta" id="phMeta">' + phMetaInner(t, opts) + '</div>'
+      + links + '</div>';
+  }
+  // 시트에서 날짜·시간·상태·금액을 고치면 상단 요약을 바로 맞춘다
+  function refreshPhMeta() {
+    var box = $('#phMeta');
+    var t = activeTrip();
+    if (!box || !t || !editItinId) return;
+    var it = t.itinerary.filter(function (i) { return i.id === editItinId; })[0];
+    if (!it) return;
+    var date = ($('#i-date') || {}).value || it.date;
+    var time = (($('#i-time') || {}).value || '').trim();
+    var amount = Number((($('#i-amount') || {}).value || '0').replace(/[^\d.]/g, '')) || 0;
+    var currency = ($('#i-currency') || {}).value || 'KRW';
+    box.innerHTML = phMetaInner(t, {
+      date: date, time: time, status: pendingSeg['i-status'] || it.status, amount: amount, currency: currency
+    });
+  }
+
+  /* ---- 세부 일정 ---- */
+  function subListHTML() {
+    if (!draftSub.length) {
+      return '<div class="sb-empty">이 장소에서 할 일을 시간과 함께 적어 두세요. 예: 10:30 티켓 발권 · 11:00 전망대 올라가기</div>';
+    }
+    return draftSub.map(function (s, n) {
+      return '<div class="sb-item' + (s.done ? ' done' : '') + '">'
+        + '<button class="sb-ck' + (s.done ? ' on' : '') + '" data-act="sub-toggle" data-i="' + n + '" type="button" aria-label="완료 표시" aria-pressed="' + (s.done ? 'true' : 'false') + '">✓</button>'
+        + '<div class="sb-txt">' + (s.time ? '<span class="sb-tm">' + esc(s.time) + '</span>' : '') + esc(s.text) + '</div>'
+        + '<button class="sb-del" data-act="sub-del" data-i="' + n + '" type="button" aria-label="세부 일정 삭제">×</button>'
+        + '</div>';
+    }).join('');
+  }
+  function subCountText() {
+    if (!draftSub.length) return '';
+    var done = draftSub.filter(function (s) { return s.done; }).length;
+    return draftSub.length + '개 · ' + done + ' 완료';
+  }
+  function subSecHTML() {
+    return '<div class="sb-sec" id="subSec">'
+      + '<div class="sb-head"><b>세부 일정</b><span id="subCount">' + esc(subCountText()) + '</span></div>'
+      + '<div class="sb-list" id="subList">' + subListHTML() + '</div>'
+      + '<div class="sb-add">'
+      +   '<input id="sub-time" type="time" aria-label="세부 일정 시간 (선택)">'
+      +   '<input id="sub-text" type="text" placeholder="예: 티켓 발권" aria-label="세부 일정 내용" enterkeyhint="done">'
+      +   '<button data-act="sub-add" type="button">추가</button>'
+      + '</div></div>';
+  }
+  function refreshSubSec() {
+    var list = $('#subList');
+    if (list) list.innerHTML = subListHTML();
+    var cnt = $('#subCount');
+    if (cnt) cnt.textContent = subCountText();
+  }
+  function addSubItem() {
+    var ti = $('#sub-text');
+    var text = ((ti && ti.value) || '').trim();
+    var tm = (($('#sub-time') || {}).value || '').trim();
+    if (!text) { toast('세부 일정 내용을 입력해 주세요.'); if (ti) ti.focus(); return; }
+    draftSub.push({ id: uid('d'), time: tm, text: text, done: false });
+    refreshSubSec();
+    if (ti) { ti.value = ''; ti.focus(); }
+    var tEl = $('#sub-time');
+    if (tEl) tEl.value = '';
+  }
+  function toggleSubItem(n) {
+    var s = draftSub[n];
+    if (!s) return;
+    s.done = !s.done;
+    refreshSubSec();
+  }
+  function delSubItem(n) {
+    if (!draftSub[n]) return;
+    draftSub.splice(n, 1);
+    refreshSubSec();
   }
 
   /* ================= place search (Nominatim) ================= */
@@ -2146,7 +2353,7 @@
       var first = $('#sheetBody .btn.primary[data-act="save-itin"]');
       var editing = first && first.getAttribute('data-id');
       qk.innerHTML = editing ? ''
-        : '<button class="btn primary small" data-act="save-itin" data-id="" type="button">이 장소로 바로 일정 추가</button>';
+        : '<button class="btn primary small" data-act="save-itin" data-id="" type="button">이 장소 추가</button>';
     }
     toast('장소를 채웠어요. 저장하면 일정에 들어갑니다.');
   }
@@ -2201,6 +2408,17 @@
       };
       t.itinerary.push(it);
     }
+
+    // 이 장소 안의 세부 일정 (내용이 빈 항목은 버리고 저장)
+    it.subItems = draftSub.filter(function (s) { return s && String(s.text || '').trim(); })
+      .map(function (s) {
+        return {
+          id: s.id || uid('d'),
+          time: String(s.time || '').trim(),
+          text: String(s.text).trim(),
+          done: !!s.done
+        };
+      });
 
     // 새 일정이나 날짜를 옮긴 일정은 그날 목록의 맨 뒤에 붙인다 (그 위에서 ↑ ↓로 옮길 수 있다)
     if (!id || moved) {
@@ -3762,6 +3980,9 @@
       case 'find-place': findPlace(false); return;
       case 'find-place-here': findPlace(true); return;
       case 'pick-place': pickPlace(el.getAttribute('data-i')); return;
+      case 'sub-add': addSubItem(); return;
+      case 'sub-toggle': toggleSubItem(Number(el.getAttribute('data-i'))); return;
+      case 'sub-del': delSubItem(Number(el.getAttribute('data-i'))); return;
       case 'find-stay-place': findStayPlace(); return;
       case 'pick-stay-place': pickStayPlace(el.getAttribute('data-i')); return;
       case 'toggle-map':
@@ -3854,6 +4075,7 @@
         var seg = el.parentNode;
         pendingSeg[seg.id] = val;
         $$('button', seg).forEach(function (b) { b.classList.toggle('on', b === el); });
+        if (seg.id === 'i-status') refreshPhMeta();
         if (seg.id === 't-type') {
           var dom = val === 'domestic';
           var air = $('#t-air');
@@ -3917,6 +4139,11 @@
       e.preventDefault();
       findPlace(false);
     }
+    // 세부 일정 내용칸에서 엔터로 바로 추가
+    if (e.key === 'Enter' && $('#sub-text') && document.activeElement === $('#sub-text')) {
+      e.preventDefault();
+      addSubItem();
+    }
     if (e.key === 'Escape' && $('#sheetRoot').classList.contains('open')) closeSheet();
   });
 
@@ -3924,6 +4151,11 @@
   document.addEventListener('input', function (e) {
     var tgt = e.target;
     if (!tgt || !tgt.id) return;
+    // 장소 상세 상단 요약(날짜·시간·상태·비용)을 바로 맞춘다
+    if (tgt.id === 'i-date' || tgt.id === 'i-time' || tgt.id === 'i-amount' || tgt.id === 'i-currency') {
+      refreshPhMeta();
+      return;
+    }
     if (tgt.id === 'i-place') {
       var val = String(tgt.value || '').trim();
       if (placeCoords && placeCoords.place !== val) {
@@ -3973,6 +4205,12 @@
     if (tgt.getAttribute && tgt.getAttribute('data-rate')) {
       // 환율은 저장 버튼을 눌렀을 때 반영된다
     }
+  });
+
+  // <select>는 브라우저에 따라 input·change 중 하나만 오므로 change도 받아 둔다
+  document.addEventListener('change', function (e) {
+    var id = e.target && e.target.id;
+    if (id === 'i-date' || id === 'i-currency') refreshPhMeta();
   });
 
   $('#lockForm').addEventListener('submit', onLockSubmit);

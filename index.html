@@ -41,6 +41,12 @@
 
   /* ---------- header ---------- */
   .eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.09em;color:var(--terra)}
+  .eyebrow .tp{
+    display:inline-block;margin-left:4px;padding:1.5px 6px;border-radius:5px;
+    background:var(--terra-soft);color:var(--terra);font-size:9.5px;font-weight:700;
+    letter-spacing:.06em;vertical-align:1.5px;
+  }
+  .eyebrow .tp.dom{background:var(--green-soft);color:#3F5F49}
   .title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:5px}
   h1{
     font-family:"Song Myung","Pretendard Variable",serif;font-weight:400;
@@ -62,6 +68,7 @@
   }
   .pass-route{display:flex;align-items:center;gap:9px}
   .pass .code{font-family:"Song Myung",serif;font-size:30px;letter-spacing:.015em;line-height:1.05;white-space:nowrap}
+  .pass .code.dom{font-size:21px;white-space:normal;line-height:1.22;word-break:keep-all;margin-right:2px}
   .route-line{flex:1 1 24px;min-width:18px;position:relative;border-top:1px dashed rgba(245,240,230,.42);margin-top:2px}
   .route-line::after{
     content:"";position:absolute;right:-1px;top:-4px;
@@ -268,9 +275,63 @@
   .tm-codes b{font-family:"Song Myung",serif;font-size:17px;font-weight:400;letter-spacing:.01em}
   .tm-codes i{font-style:normal;color:#B9B2A2;font-size:12px}
   .tm-shared{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--green);background:var(--green-soft);border-radius:999px;padding:3px 8px;letter-spacing:.01em}
+  .tm-type{
+    flex:0 0 auto;align-self:center;font-size:9.5px;font-weight:700;letter-spacing:.04em;
+    color:var(--green);background:var(--green-soft);border-radius:4px;padding:1.5px 5px;
+  }
   .tm-meta{margin-top:3px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
   .tm-meta .dot{color:#C9C2B4;margin:0 4px}
   .group-label{font-size:11px;font-weight:700;letter-spacing:.055em;color:var(--faint);margin:22px 2px 8px}
+
+  /* ---------- accommodations ---------- */
+  .stay-sum{
+    display:flex;align-items:center;gap:11px;background:var(--green-soft);border:1px solid #D8E0D5;
+    border-radius:15px;padding:12px 14px;margin:2px 0 12px;
+  }
+  .stay-sum .ss-ico{flex:0 0 auto;width:21px;height:21px;color:var(--green)}
+  .stay-sum .ss-body{min-width:0}
+  .stay-sum b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.01em;color:var(--green)}
+  .stay-sum span{display:block;margin-top:2px;font-size:11.5px;color:#5F7F63;font-variant-numeric:tabular-nums;line-height:1.35}
+  .stay-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:13px 15px 12px;margin-bottom:9px;cursor:pointer;
+  }
+  .stay-top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+  .stay-name{min-width:0;font-size:16px;font-weight:700;letter-spacing:-.012em;line-height:1.35;word-break:keep-all}
+  .stay-name .chip.st{vertical-align:2px;margin-left:3px}
+  .stay-n{flex:0 0 auto;font-family:"Song Myung",serif;font-size:15px;color:var(--terra);letter-spacing:.01em;padding-top:1px;font-variant-numeric:tabular-nums}
+  .stay-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;margin-top:6px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .stay-when b{font-weight:700;color:var(--ink)}
+  .stay-when .arrow{color:#C0B9AA}
+  .stay-when .tm{color:var(--faint)}
+  .stay-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .stay-memo{
+    margin-top:8px;font-size:12px;color:var(--muted);line-height:1.45;word-break:keep-all;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .stay-empty{
+    text-align:center;background:var(--surface);border:1px dashed #D9D1C2;border-radius:16px;
+    padding:30px 20px 22px;color:var(--muted);font-size:12.5px;line-height:1.55;
+  }
+  .stay-empty .se-ico{width:34px;height:34px;color:#B9C4B4;margin:0 auto 11px;display:block}
+  .stay-empty b{display:block;font-family:"Song Myung",serif;font-size:17px;font-weight:400;color:var(--ink);margin-bottom:5px}
+  .stay-empty span{display:block;max-width:248px;margin:0 auto}
+  .stay-empty .btn{max-width:210px;margin:16px auto 0}
+  .stay-badge{
+    display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+    background:var(--green-soft);border:1px solid #D8E0D5;border-radius:13px;
+    padding:9px 12px 10px;margin:0 0 8px;cursor:pointer;
+  }
+  .stay-badge .sb-ico{flex:0 0 auto;width:19px;height:19px;color:var(--green)}
+  .stay-badge .sb-body{min-width:0;flex:1}
+  .stay-badge .sb-t{display:block;font-size:13px;font-weight:700;letter-spacing:-.005em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stay-badge .sb-s{display:block;margin-top:1px;font-size:11px;color:#5F7F63;font-variant-numeric:tabular-nums}
+  .stay-badge .sb-n{
+    flex:0 0 auto;font-size:10px;font-weight:700;letter-spacing:.03em;color:var(--green);
+    background:var(--surface);border:1px solid #D8E0D5;border-radius:999px;padding:3px 8px;
+  }
+  .stay-nights{margin:-3px 0 12px;font-size:12px;color:var(--green);font-weight:700;font-variant-numeric:tabular-nums}
+  .stay-preview{font-size:11.5px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
 
   /* ---------- footer sync ---------- */
   .foot{
@@ -313,6 +374,7 @@
   .sheet h2{font-family:"Song Myung",serif;font-weight:400;font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
   .sheet .lead{margin:0 0 16px;font-size:12.5px;color:var(--muted);line-height:1.5}
   .field{margin-bottom:12px}
+  .field-hint{font-size:11.5px;color:var(--faint);margin-top:6px;line-height:1.4}
   .field label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:.01em}
   .field input,.field select,.field textarea{
     width:100%;border:1px solid var(--line);background:var(--surface);border-radius:11px;
@@ -477,6 +539,10 @@
     <button class="tab" data-tab="schedule" type="button">
       <svg viewBox="0 0 24 24"><rect x="2.8" y="6.4" width="18.4" height="13.2" rx="3.2"/><path d="M6.6 10.6h4.2M6.6 14.2h6.4"/><path d="M16.4 10.6h1"/></svg>
       <span>일정</span>
+    </button>
+    <button class="tab" data-tab="stay" type="button">
+      <svg viewBox="0 0 24 24"><path d="M3 19V5"/><path d="M3 11.2h13.4a4.6 4.6 0 0 1 4.6 4.6V19"/><path d="M3 16.2h18"/><path d="M7.6 11.2V8.7c0-.6.5-1.1 1.1-1.1h2.9"/></svg>
+      <span>숙소</span>
     </button>
     <button class="tab" data-tab="expense" type="button">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M9.1 8.6l2.9 3.1 2.9-3.1M9.1 12.5h5.8M9.1 15h5.8"/></svg>
@@ -647,6 +713,12 @@
       + '<path d="M6 12.6S10.6 8.2 10.6 5.2A4.6 4.6 0 1 0 1.4 5.2c0 3 4.6 7.4 4.6 7.4Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>'
       + '<circle cx="6" cy="5.2" r="1.6" fill="currentColor"/></svg>';
   }
+  function bedSVG(cls) {
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true" fill="none"'
+      + ' stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+      + '<path d="M3 19V5"/><path d="M3 11.2h13.4A4.6 4.6 0 0 1 21 15.8V19"/><path d="M3 16.2h18"/>'
+      + '<path d="M7.6 11.2V8.7c0-.6.5-1.1 1.1-1.1h2.9"/></svg>';
+  }
   function shortPlaceLabel(c) {
     var name = c && (c.name || '');
     if (name) return name;
@@ -735,10 +807,12 @@
       from: t.from || 'ICN',
       to: t.to || '',
       cities: t.cities || '',
+      type: t.type === 'domestic' ? 'domestic' : 'overseas',
       budget: Number(t.budget) || 0,
       itinerary: [],
       expenses: [],
       checks: [],
+      accommodations: [],
       shareId: t.shareId || null,
       shareRev: t.shareRev || null,
       shareBase: t.shareBase || null,
@@ -770,12 +844,32 @@
         currency: e.currency || 'KRW',
         category: CATS.indexOf(e.category) >= 0 ? e.category : '기타',
         note: e.note || '',
+        stayId: e.stayId || null,
         status: e.status === 'planned' ? 'planned' : 'confirmed'
       });
     });
     (t.checks || []).forEach(function (c) {
       if (!c) return;
       o.checks.push({ id: c.id || uid('c'), text: c.text || '', done: !!c.done });
+    });
+    (t.accommodations || []).forEach(function (a) {
+      if (!a) return;
+      var ci = a.checkin || o.start;
+      var co = a.checkout || ci;
+      if (co < ci) co = ci;
+      o.accommodations.push({
+        id: a.id || uid('s'),
+        name: a.name || '',
+        checkin: ci,
+        checkout: co,
+        inTime: a.inTime || '',
+        outTime: a.outTime || '',
+        address: a.address || '',
+        status: a.status === 'planned' ? 'planned' : 'confirmed',
+        bookingNo: a.bookingNo || '',
+        memo: a.memo || '',
+        expenseId: a.expenseId || null
+      });
     });
     if (o.end < o.start) o.end = o.start;
     return o;
@@ -910,6 +1004,71 @@
     return null;
   }
 
+  /* ================= accommodations ================= */
+  function addDaysYmd(s, n) {
+    var d = parseYmd(s);
+    if (isNaN(d)) return s || '';
+    d.setDate(d.getDate() + (Number(n) || 0));
+    return ymd(d);
+  }
+  function stayNights(a) {
+    if (!a || !a.checkin || !a.checkout) return 0;
+    return Math.max(0, dayDiff(a.checkout, a.checkin));
+  }
+  function stayNightsText(ci, co) {
+    if (!ci || !co) return '';
+    if (co < ci) return '체크아웃이 체크인보다 빨라요';
+    var n = Math.max(0, dayDiff(co, ci));
+    return n ? n + '박' : '당일 (0박)';
+  }
+  function stayExpenseOf(t, a) {
+    if (!a || !a.expenseId) return null;
+    for (var i = 0; i < t.expenses.length; i++) if (t.expenses[i].id === a.expenseId) return t.expenses[i];
+    return null;
+  }
+  function staysSorted(t) {
+    return (t.accommodations || []).slice().sort(function (a, b) {
+      if ((a.checkin || '') !== (b.checkin || '')) return (a.checkin || '') < (b.checkin || '') ? -1 : 1;
+      return (a.name || '') < (b.name || '') ? -1 : 1;
+    });
+  }
+  function staysOnDay(t, day) {
+    if (!day) return [];
+    return staysSorted(t).filter(function (a) {
+      if (!a.checkin) return false;
+      var co = a.checkout || a.checkin;
+      return day >= a.checkin && day <= co;
+    });
+  }
+  function stayGmapHref(a) {
+    var q = (a && a.address) || '';
+    if (!q) return '';
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  }
+  function syncStayExpense(t, a, amount, currency) {
+    var e = stayExpenseOf(t, a);
+    var amt = Number(amount) || 0;
+    if (amt > 0) {
+      if (!e) {
+        e = {
+          id: uid('e'), itinId: null, stayId: a.id, date: a.checkin, title: a.name,
+          amount: amt, currency: currency || 'KRW', category: '숙박',
+          note: a.bookingNo ? '예약 ' + a.bookingNo : '', status: a.status || 'confirmed'
+        };
+        t.expenses.push(e);
+      } else {
+        e.stayId = a.id; e.date = a.checkin; e.title = a.name; e.amount = amt;
+        e.currency = currency || 'KRW'; e.category = '숙박'; e.title = a.name;
+        e.note = a.bookingNo ? '예약 ' + a.bookingNo : '';
+        e.status = a.status || 'confirmed';
+      }
+      a.expenseId = e.id;
+    } else if (e) {
+      t.expenses = t.expenses.filter(function (x) { return x.id !== e.id; });
+      a.expenseId = null;
+    }
+  }
+
   function totals(t) {
     var confirmed = 0, planned = 0, byCat = {}, i, e, krw;
     for (i = 0; i < t.expenses.length; i++) {
@@ -957,6 +1116,7 @@
     } else {
       head.innerHTML = tripHeaderHTML(t);
       if (view === 'schedule') { v.innerHTML = scheduleHTML(t); mountDayMap(t); }
+      else if (view === 'stay') v.innerHTML = staysHTML(t);
       else if (view === 'expense') v.innerHTML = expensesHTML(t);
       else v.innerHTML = checksHTML(t);
     }
@@ -964,19 +1124,30 @@
     ensureSharePolling();
   }
 
+  function tripTypePill(t) {
+    var isDom = !!t && t.type === 'domestic';
+    return '<span class="tp' + (isDom ? ' dom' : '') + '">' + (isDom ? '국내' : '해외') + '</span>';
+  }
+  function routeLabel(t) {
+    var cs = String((t && t.cities) || '').split(/[·,/]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    return cs.length ? cs.join(' · ') : '국내 여행';
+  }
+
   function tripHeaderHTML(t) {
-    var dest = t.to ? esc(t.to) : '—';
-    return '<div class="eyebrow">' + esc(seasonLabel(t)) + '</div>'
+    var isDom = t.type === 'domestic';
+    var route = isDom
+      ? '<span class="code dom">' + esc(routeLabel(t)) + '</span>'
+      : '<span class="code">' + esc(t.from || '—') + '</span>'
+        + '<span class="route-line"></span>'
+        + '<span class="code">' + (t.to ? esc(t.to) : '—') + '</span>';
+    return '<div class="eyebrow">' + esc(seasonLabel(t)) + ' ' + tripTypePill(t) + '</div>'
       + '<div class="title-row"><h1>' + esc(t.title) + '</h1>'
       + '<button class="switch-btn" data-act="open-switch" type="button">여행 전환</button></div>'
       + '<div class="pass" data-act="edit-trip" data-id="' + esc(t.id) + '">'
-      +   '<div class="pass-route">'
-      +     '<span class="code">' + esc(t.from || '—') + '</span>'
-      +     '<span class="route-line"></span>'
-      +     '<span class="code">' + dest + '</span>'
+      +   '<div class="pass-route">' + route
       +     '<span class="dday">' + esc(dday(t)) + '</span>'
       +   '</div>'
-      +   '<div class="pass-meta"><span>' + dateRange(t) + '</span><span>' + esc(t.cities || '') + '</span></div>'
+      +   '<div class="pass-meta"><span>' + dateRange(t) + '</span><span>' + esc(isDom ? '' : (t.cities || '')) + '</span></div>'
       + '</div>'
       + '<div class="trip-actions">'
       +   '<button class="share-link-btn' + (t.shareId ? ' on' : '') + '" id="shareStatusBtn" data-act="open-share" type="button" aria-label="여행 공유">'
@@ -1011,6 +1182,7 @@
     return '<div class="days">' + pills + '</div>'
       + '<div class="day-head"><span class="day-label">DAY ' + (idx + 1) + ' · ' + mdLabel(selDay) + '</span>'
       + '<span class="day-count">' + (items.length ? '총 ' + items.length + '건' : '') + '</span></div>'
+      + stayBadgesHTML(t, selDay)
       + dayMapHTML(t, items)
       + body
       + '<div class="section-head"><h2>경비 요약 <span style="font-family:Pretendard Variable,sans-serif;font-size:11px;color:var(--faint);letter-spacing:.03em">영수증</span></h2>'
@@ -1144,11 +1316,12 @@
     });
     var rows = list.map(function (e) {
       var linked = e.itinId ? '<span class="tag link">일정</span>' : '';
+      var stayTag = e.stayId ? '<span class="tag link">숙소</span>' : '';
       var planned = e.status === 'planned' ? '<span class="tag planned">예정</span>' : '';
       return '<div class="exp-row" data-act="edit-exp" data-id="' + esc(e.id) + '">'
         + '<div class="exp-main">'
         +   '<div class="exp-title">' + esc(e.title) + '</div>'
-        +   '<div class="exp-sub"><span>' + mdShort(e.date) + '</span><span class="tag">' + esc(e.category) + '</span>' + linked + planned + '</div>'
+        +   '<div class="exp-sub"><span>' + mdShort(e.date) + '</span><span class="tag">' + esc(e.category) + '</span>' + linked + stayTag + planned + '</div>'
         + '</div>'
         + '<div class="exp-amt">' + wonKRW(toKRW(e.amount, e.currency))
         +   (e.currency !== 'KRW' ? '<small>' + shortMoney(e.amount, e.currency) + '</small>' : '')
@@ -1163,9 +1336,9 @@
           + '<button data-act="add-exp" type="button">＋ 지출 추가</button></div></div>')
       + '<button class="add-row solid" data-act="add-exp" type="button" style="margin-top:12px">＋ 지출 추가</button>'
       + '<div class="foot" style="margin-top:18px">'
-      +   '<button data-act="edit-budget" type="button">예산 수정</button><span>·</span>'
-      +   '<button data-act="open-rates" type="button">환율 설정</button><span>·</span>'
-      +   '<span>1 EUR = ' + fmtNum(rateOf('EUR')) + '원</span>'
+      +   '<button data-act="edit-budget" type="button">예산 수정</button>'
+      +   (t.type === 'domestic' ? ''
+        : '<span>·</span><button data-act="open-rates" type="button">환율 설정</button><span>·</span><span>1 EUR = ' + fmtNum(rateOf('EUR')) + '원</span>')
       + '</div>';
   }
 
@@ -1199,6 +1372,100 @@
       + '<div class="card" style="padding:2px 15px">' + resHTML + '</div>';
   }
 
+  function stayDateLabel(s) {
+    if (!s) return '';
+    var d = parseYmd(s);
+    return mdShort(s) + ' (' + WD[d.getDay()] + ')';
+  }
+  function stayCardHTML(t, a) {
+    var e = stayExpenseOf(t, a);
+    var planned = a.status === 'planned' || !!(e && e.status === 'planned');
+    var nights = stayNights(a);
+    var chips = '';
+    if (e && e.amount) {
+      chips += '<span class="chip cost' + (planned ? ' planned' : '') + '">' + (planned ? '약 ' : '') + esc(moneyText(e.amount, e.currency)) + '</span>';
+    }
+    if (a.address) {
+      chips += '<a class="chip place" data-gmap href="' + esc(stayGmapHref(a)) + '" target="_blank" rel="noopener">'
+        + pinSVG() + '<span>' + esc(a.address) + '</span></a>';
+    }
+    if (a.bookingNo) chips += '<span class="tag">예약 ' + esc(a.bookingNo) + '</span>';
+
+    var when;
+    if (a.checkin === a.checkout) {
+      when = '<b>' + esc(stayDateLabel(a.checkin)) + '</b>'
+        + (a.inTime || a.outTime ? '<span class="tm">' + esc(a.inTime || '—') + ' → ' + esc(a.outTime || '—') + '</span>' : '');
+    } else {
+      when = '<b>' + esc(stayDateLabel(a.checkin)) + '</b>'
+        + (a.inTime ? '<span class="tm">' + esc(a.inTime) + '</span>' : '')
+        + '<span class="arrow">→</span>'
+        + '<b>' + esc(stayDateLabel(a.checkout)) + '</b>'
+        + (a.outTime ? '<span class="tm">' + esc(a.outTime) + '</span>' : '');
+    }
+
+    return '<div class="stay-card" data-act="edit-stay" data-id="' + esc(a.id) + '">'
+      + '<div class="stay-top">'
+      +   '<div class="stay-name">' + esc(a.name || '숙소')
+      +     ' <span class="chip st ' + (planned ? 'planned' : 'confirmed') + '">' + (planned ? '예정' : '확정') + '</span></div>'
+      +   '<div class="stay-n">' + (nights ? nights + '박' : '당일') + '</div>'
+      + '</div>'
+      + '<div class="stay-when">' + when + '</div>'
+      + (chips ? '<div class="stay-chips">' + chips + '</div>' : '')
+      + (a.memo ? '<div class="stay-memo">' + esc(a.memo) + '</div>' : '')
+      + '</div>';
+  }
+
+  function staysHTML(t) {
+    var list = staysSorted(t);
+    if (!list.length) {
+      return '<div class="section-head" style="margin-top:20px"><h2>숙소</h2><span class="hint">체크인 순</span></div>'
+        + '<div class="stay-empty">' + bedSVG('se-ico')
+        + '<b>아직 숙소를 넣지 않았어요</b>'
+        + '<span>예약한 숙소를 넣으면 일정 탭에서도 그날 숙소가 함께 보입니다.</span>'
+        + '<button class="btn primary" data-act="add-stay" type="button">＋ 숙소 추가</button></div>';
+    }
+    var totalNights = 0, sumKRW = 0;
+    list.forEach(function (a) {
+      totalNights += stayNights(a);
+      var e = stayExpenseOf(t, a);
+      if (e && e.amount) sumKRW += Math.round(toKRW(e.amount, e.currency));
+    });
+    return '<div class="stay-sum">' + bedSVG('ss-ico')
+      + '<div class="ss-body"><b>숙소 ' + list.length + '곳 · ' + totalNights + '박</b>'
+      + '<span>' + (sumKRW ? '숙박비 ' + wonKRW(sumKRW) + ' · 경비에 함께 집계' : '금액을 넣으면 경비에 숙박비로 함께 집계됩니다') + '</span></div></div>'
+      + '<div class="section-head"><h2>숙소</h2><span class="hint">' + list.length + '곳 · 체크인 순</span></div>'
+      + list.map(function (a) { return stayCardHTML(t, a); }).join('')
+      + '<button class="add-row solid" data-act="add-stay" type="button" style="margin-top:12px">＋ 숙소 추가</button>';
+  }
+
+  function stayBadgeHTML(t, a, day) {
+    var nights = stayNights(a);
+    var co = a.checkout || a.checkin;
+    var tag, sub;
+    if (day === a.checkin && day === co) {
+      tag = '체크인';
+      sub = '체크인' + (a.inTime ? ' ' + a.inTime : '') + (a.outTime ? ' · 체크아웃 ' + a.outTime : '');
+    } else if (day === a.checkin) {
+      tag = '체크인';
+      sub = '체크인' + (a.inTime ? ' ' + a.inTime : '') + (nights ? ' · ' + nights + '박' : '');
+    } else if (day === co) {
+      tag = '체크아웃';
+      sub = '체크아웃' + (a.outTime ? ' ' + a.outTime : '') + ' · ' + mdShort(a.checkin) + '부터';
+    } else {
+      tag = '숙박';
+      sub = (dayDiff(day, a.checkin) + 1) + '박째 · 체크아웃 ' + mdShort(co);
+    }
+    return '<button class="stay-badge" data-act="edit-stay" data-id="' + esc(a.id) + '" type="button">'
+      + bedSVG('sb-ico')
+      + '<span class="sb-body"><span class="sb-t">' + esc(a.name || '숙소') + '</span>'
+      + '<span class="sb-s">' + esc(sub) + '</span></span>'
+      + '<span class="sb-n">' + tag + '</span>'
+      + '</button>';
+  }
+  function stayBadgesHTML(t, day) {
+    return staysOnDay(t, day).map(function (a) { return stayBadgeHTML(t, a, day); }).join('');
+  }
+
   function tripsHTML() {
     var today = todayYmd();
     var upcoming = S.trips.filter(function (t) { return t.end >= today; })
@@ -1223,9 +1490,11 @@
       return '<div class="trip-mini' + (t.id === S.activeTripId ? ' active' : '') + '" data-act="select-trip" data-id="' + esc(t.id) + '">'
         + '<div class="tm-top"><span class="tm-title">' + esc(t.title) + '</span>'
         + '<span class="tm-badge ' + cls + '">' + esc(dday(t)) + '</span></div>'
-        + '<div class="tm-codes"><b>' + esc(t.from || '—') + '</b><i>→</i><b>' + esc(t.to || '—') + '</b>'
+        + '<div class="tm-codes">' + (t.type === 'domestic'
+          ? '<span class="tm-type">국내</span><b>' + esc(routeLabel(t)) + '</b>'
+          : '<b>' + esc(t.from || '—') + '</b><i>→</i><b>' + esc(t.to || '—') + '</b>')
         + (t.shareId ? '<span class="tm-shared">공유 중</span>' : '') + '</div>'
-        + '<div class="tm-meta">' + dateRange(t) + (t.cities ? '<span class="dot">·</span>' + esc(t.cities) : '')
+        + '<div class="tm-meta">' + dateRange(t) + (t.type !== 'domestic' && t.cities ? '<span class="dot">·</span>' + esc(t.cities) : '')
         + '<span class="dot">·</span>' + wonKRW(totals(t).spent) + '</div>'
         + '</div>';
     };
@@ -1296,8 +1565,9 @@
       + '<button type="button" data-act="seg" data-val="' + bVal + '" class="' + (value === bVal ? 'on' : '') + '">' + bLabel + '</button>'
       + '</div>';
   }
-  function curOptions(sel) {
-    return CUR.map(function (c) {
+  function curOptions(sel, domestic) {
+    var list = domestic ? CUR.filter(function (c) { return c.c === 'KRW' || c.c === sel; }) : CUR;
+    return list.map(function (c) {
       return '<option value="' + c.c + '"' + (c.c === sel ? ' selected' : '') + '>' + c.c + '</option>';
     }).join('');
   }
@@ -1319,7 +1589,8 @@
       + sorted.map(function (t) {
         return '<button class="pick' + (t.id === S.activeTripId ? ' on' : '') + '" data-act="select-trip" data-id="' + esc(t.id) + '" type="button">'
           + '<span class="pick-main"><span class="pick-t">' + esc(t.title) + '</span>'
-          + '<span class="pick-s">' + esc(t.from) + ' → ' + esc(t.to || '—') + ' · ' + esc(dotted(t.start)) + ' ~ ' + esc(dotted(t.end)) + '</span></span>'
+          + '<span class="pick-s">' + esc(t.type === 'domestic' ? routeLabel(t) : ((t.from || '—') + ' → ' + (t.to || '—')))
+          + ' · ' + esc(dotted(t.start)) + ' ~ ' + esc(dotted(t.end)) + '</span></span>'
           + '<span class="pick-mark">' + (t.id === S.activeTripId ? '현재' : esc(dday(t))) + '</span>'
           + '</button>';
       }).join('')
@@ -1330,15 +1601,21 @@
   function openTripForm(id) {
     var t = id ? tripById(id) : null;
     var isNew = !t;
-    var d = t || { title: '', start: todayYmd(), end: todayYmd(), from: 'ICN', to: '', cities: '', budget: 0 };
+    var d = t || { title: '', start: todayYmd(), end: todayYmd(), from: 'ICN', to: '', cities: '', budget: 0, type: 'overseas' };
+    var isDom = d.type === 'domestic';
+    pendingSeg['t-type'] = isDom ? 'domestic' : 'overseas';
     var html = '<h2>' + (isNew ? '새 여행 추가' : '여행 정보 수정') + '</h2>'
-      + '<p class="lead">' + (isNew ? '여행 이름과 기간만 넣으면 Day별 일정이 자동으로 만들어집니다.' : '보딩패스에 표시되는 정보를 고칩니다.') + '</p>'
+      + '<p class="lead">' + (isNew ? '여행 이름과 기간만 넣으면 Day별 일정이 자동으로 만들어집니다.' : '여행 정보와 구간을 고칩니다.') + '</p>'
       + '<div class="field"><label>여행 이름</label><input id="t-title" type="text" value="' + esc(d.title) + '" placeholder="예: 연말 동유럽 7박 8일"></div>'
+      + '<div class="field"><label>여행 구분</label>'
+      +   segHTML('t-type', pendingSeg['t-type'], '해외', '국내', 'overseas', 'domestic')
+      +   '<div class="field-hint" id="t-type-hint">' + (isDom ? '국내 여행은 공항·국가 없이 도시와 일정만 기록합니다.' : '해외 여행은 공항과 환율을 함께 기록합니다.') + '</div></div>'
       + '<div class="two"><div class="field"><label>출발일</label><input id="t-start" type="date" value="' + esc(d.start) + '"></div>'
       + '<div class="field"><label>도착일</label><input id="t-end" type="date" value="' + esc(d.end) + '"></div></div>'
-      + '<div class="two"><div class="field"><label>출발 공항</label><input id="t-from" type="text" value="' + esc(d.from) + '" placeholder="ICN" maxlength="8"></div>'
+      + '<div class="two" id="t-air"' + (isDom ? ' style="display:none"' : '') + '>'
+      + '<div class="field"><label>출발 공항</label><input id="t-from" type="text" value="' + esc(d.from) + '" placeholder="ICN" maxlength="8"></div>'
       + '<div class="field"><label>도착 공항</label><input id="t-to" type="text" value="' + esc(d.to) + '" placeholder="PRG · VIE" maxlength="16"></div></div>'
-      + '<div class="field"><label>도시 · 국가</label><input id="t-cities" type="text" value="' + esc(d.cities) + '" placeholder="체코 · 오스트리아"></div>'
+      + '<div class="field"><label id="t-cities-label">' + (isDom ? '도시' : '도시 · 국가') + '</label><input id="t-cities" type="text" data-orig="' + esc(d.cities) + '" value="' + esc(d.cities) + '" placeholder="' + (isDom ? '예: 부산 · 경주' : '체코 · 오스트리아') + '"></div>'
       + '<div class="field"><label>총 예산 (원)</label><input id="t-budget" type="number" inputmode="numeric" value="' + (d.budget || '') + '" placeholder="4500000"></div>'
       + '<button class="btn primary" data-act="save-trip" data-id="' + esc(id || '') + '" type="button">' + (isNew ? '여행 만들기' : '저장') + '</button>'
       + (isNew ? '' : '<button class="btn danger" data-act="ask-del-trip" data-id="' + esc(id) + '" type="button">이 여행 삭제</button>')
@@ -1354,6 +1631,7 @@
     var to = (($('#t-to') || {}).value || '').toUpperCase();
     var cities = ($('#t-cities') || {}).value || '';
     var budget = Number((($('#t-budget') || {}).value || '0').replace(/[^\d]/g, '')) || 0;
+    var type = pendingSeg['t-type'] === 'domestic' ? 'domestic' : 'overseas';
 
     if (!title.trim()) { toast('여행 이름을 입력해 주세요.'); return; }
     if (!start || !end) { toast('여행 기간을 입력해 주세요.'); return; }
@@ -1365,6 +1643,7 @@
       var oldStart = t.start, oldEnd = t.end;
       t.title = title.trim();
       t.start = start; t.end = end; t.from = from || 'ICN'; t.to = to; t.cities = cities;
+      t.type = type;
       t.budget = budget;
       // 일정·지출 날짜가 기간을 벗어나면 잘라내지 않고 그대로 둔다 (기록 보존)
       if (oldStart !== start || oldEnd !== end) selDay = null;
@@ -1372,7 +1651,7 @@
     } else {
       var nt = normalizeTrip({
         title: title.trim(), start: start, end: end, from: from || 'ICN', to: to,
-        cities: cities, budget: budget, updatedAt: nowISO()
+        cities: cities, budget: budget, type: type, updatedAt: nowISO()
       });
       S.trips.push(nt);
       S.activeTripId = nt.id;
@@ -1389,7 +1668,7 @@
     openSheet(
       '<h2>여행을 삭제할까요?</h2>'
       + '<p class="lead">' + esc(t.title) + '의 일정 ' + t.itinerary.length + '건, 지출 ' + t.expenses.length
-      + '건(' + wonKRW(spent.spent) + ')이 함께 지워집니다. 되돌릴 수 없어요.</p>'
+      + '건(' + wonKRW(spent.spent) + '), 숙소 ' + t.accommodations.length + '곳이 함께 지워집니다. 되돌릴 수 없어요.</p>'
       + '<button class="btn danger" data-act="del-trip" data-id="' + esc(id) + '" type="button">삭제</button>'
       + '<button class="btn ghost" data-act="close-sheet" type="button">취소</button>',
       'delete-trip'
@@ -1445,7 +1724,7 @@
       + '<div class="field"><label>메모 (예약번호 · 교통편)</label><textarea id="i-memo" rows="2" placeholder="예: 레기오젯 08:00 · 좌석 예약">' + esc(it ? it.memo : '') + '</textarea></div>'
       + '<div class="field"><label>금액 (선택)</label><div class="amount-row">'
       + '<input id="i-amount" type="number" inputmode="numeric" value="' + (e && e.amount ? e.amount : '') + '" placeholder="0">'
-      + '<select id="i-currency">' + curOptions(e ? e.currency : 'KRW') + '</select></div></div>'
+      + '<select id="i-currency">' + curOptions(e ? e.currency : 'KRW', t.type === 'domestic') + '</select></div></div>'
       + '<div class="field"><label>카테고리</label><select id="i-cat">' + catOptions(e ? e.category : '기타') + '</select></div>'
       + '<div class="field"><label>상태</label>' + segHTML('i-status', it ? it.status : 'planned', '확정', '예정', 'confirmed', 'planned') + '</div>'
       + '<button class="btn primary" data-act="save-itin" data-id="' + esc(id || '') + '" type="button">저장</button>'
@@ -1602,7 +1881,7 @@
       + (linked ? ' 이 지출은 일정에 연결되어 있어요.' : '') + '</p>'
       + '<div class="field"><label>내용</label><input id="e-title" type="text" value="' + esc(e ? e.title : '') + '" placeholder="예: 프라하 숙소 3박"></div>'
       + '<div class="two"><div class="field"><label>금액</label><input id="e-amount" type="number" inputmode="numeric" value="' + (e && e.amount ? e.amount : '') + '" placeholder="0"></div>'
-      + '<div class="field" style="max-width:none"><label>통화</label><select id="e-currency">' + curOptions(e ? e.currency : 'KRW') + '</select></div></div>'
+      + '<div class="field" style="max-width:none"><label>통화</label><select id="e-currency">' + curOptions(e ? e.currency : 'KRW', t.type === 'domestic') + '</select></div></div>'
       + '<div class="two"><div class="field"><label>카테고리</label><select id="e-cat">' + catOptions(e ? e.category : '기타') + '</select></div>'
       + '<div class="field"><label>날짜</label><input id="e-date" type="date" value="' + esc(e ? e.date : (selDay || t.start)) + '"></div></div>'
       + '<div class="field"><label>메모</label><input id="e-note" type="text" value="' + esc(e ? e.note : '') + '" placeholder="예약처 · 결제수단"></div>'
@@ -1648,7 +1927,106 @@
   function deleteExp(t, id) {
     t.expenses = t.expenses.filter(function (e) { return e.id !== id; });
     t.itinerary.forEach(function (i) { if (i.expenseId === id) i.expenseId = null; });
+    t.accommodations.forEach(function (a) { if (a.expenseId === id) a.expenseId = null; });
     touch(t); save(); closeSheet(); render(); toast('지출을 삭제했어요.');
+  }
+
+  /* ================= sheets: accommodation ================= */
+  function openStayForm(t, id, datePreset) {
+    var a = null, k;
+    for (k = 0; k < t.accommodations.length; k++) if (t.accommodations[k].id === id) a = t.accommodations[k];
+    var e = a ? stayExpenseOf(t, a) : null;
+    var days = tripDays(t);
+    var ci = a ? a.checkin : (datePreset || selDay || days[0] || t.start);
+    var dfltCo = addDaysYmd(ci, 1);
+    if (!a && t.end && dfltCo > t.end) dfltCo = (t.end > ci ? t.end : addDaysYmd(ci, 1));
+    var co = a ? a.checkout : dfltCo;
+    pendingSeg['s-status'] = a ? a.status : 'confirmed';
+
+    var html = '<h2>' + (a ? '숙소 수정' : '숙소 추가') + '</h2>'
+      + '<p class="lead">체크인·체크아웃 날짜를 넣으면 박수가 자동으로 계산되고, 일정 탭 그날 위에도 숙소가 표시됩니다.</p>'
+      + '<div class="field"><label>숙소 이름</label><input id="s-name" type="text" value="' + esc(a ? a.name : '') + '" placeholder="예: 호텔 아네트 · 구시가지 아파트"></div>'
+      + '<div class="two"><div class="field"><label>체크인</label><input id="s-in" type="date" value="' + esc(ci) + '"></div>'
+      + '<div class="field"><label>체크아웃</label><input id="s-out" type="date" value="' + esc(co) + '"></div></div>'
+      + '<div class="stay-nights" id="s-nights">' + esc(stayNightsText(ci, co)) + '</div>'
+      + '<div class="two"><div class="field"><label>체크인 시간 (선택)</label><input id="s-in-time" type="time" value="' + esc(a ? a.inTime : '') + '"></div>'
+      + '<div class="field"><label>체크아웃 시간 (선택)</label><input id="s-out-time" type="time" value="' + esc(a ? a.outTime : '') + '"></div></div>'
+      + '<div class="field"><label>주소 · 위치 (선택)</label><input id="s-addr" type="text" value="' + esc(a ? a.address : '') + '" placeholder="예: Dlouhá 12, Praha 1" autocomplete="off"></div>'
+      + '<div class="field"><label>금액 (선택)</label><div class="amount-row">'
+      + '<input id="s-amount" type="number" inputmode="numeric" value="' + (e && e.amount ? e.amount : '') + '" placeholder="0">'
+      + '<select id="s-currency">' + curOptions(e ? e.currency : 'KRW', t.type === 'domestic') + '</select></div>'
+      + '<div class="stay-preview" id="s-preview">' + (e && e.amount ? esc(moneyText(e.amount, e.currency)) + ' · 경비에 숙박비로 함께 집계' : '금액을 넣으면 경비 탭에 숙박비로 들어갑니다') + '</div></div>'
+      + '<div class="field"><label>예약 상태</label>' + segHTML('s-status', a ? a.status : 'confirmed', '확정', '예정', 'confirmed', 'planned') + '</div>'
+      + '<div class="field"><label>예약번호 (선택)</label><input id="s-booking" type="text" value="' + esc(a ? a.bookingNo : '') + '" placeholder="예: 1234-5678" autocomplete="off"></div>'
+      + '<div class="field"><label>메모 (선택)</label><textarea id="s-memo" rows="2" placeholder="예: 12/20까지 무료 취소 · 조식 포함">' + esc(a ? a.memo : '') + '</textarea></div>'
+      + '<button class="btn primary" data-act="save-stay" data-id="' + esc(id || '') + '" type="button">저장</button>'
+      + (a ? '<button class="btn danger" data-act="ask-del-stay" data-id="' + esc(a.id) + '" type="button">숙소 삭제</button>' : '')
+      + '<button class="btn ghost" data-act="close-sheet" type="button">닫기</button>';
+    openSheet(html, 'stay');
+  }
+
+  function saveStay(t, id) {
+    var name = (($('#s-name') || {}).value || '').trim();
+    var ci = ($('#s-in') || {}).value || '';
+    var co = ($('#s-out') || {}).value || ci;
+    var inTime = ($('#s-in-time') || {}).value || '';
+    var outTime = ($('#s-out-time') || {}).value || '';
+    var addr = (($('#s-addr') || {}).value || '').trim();
+    var amount = Number((($('#s-amount') || {}).value || '0').replace(/[^\d.]/g, '')) || 0;
+    var currency = ($('#s-currency') || {}).value || 'KRW';
+    var status = pendingSeg['s-status'] || 'confirmed';
+    var bookingNo = (($('#s-booking') || {}).value || '').trim();
+    var memo = (($('#s-memo') || {}).value || '').trim();
+
+    if (!name) { toast('숙소 이름을 입력해 주세요.'); return; }
+    if (!ci) { toast('체크인 날짜를 입력해 주세요.'); return; }
+    if (!co) co = ci;
+    if (co < ci) { toast('체크아웃이 체크인보다 빨라요.'); return; }
+
+    var a = null, k;
+    for (k = 0; k < t.accommodations.length; k++) if (t.accommodations[k].id === id) a = t.accommodations[k];
+    if (a) {
+      a.name = name; a.checkin = ci; a.checkout = co;
+      a.inTime = inTime; a.outTime = outTime; a.address = addr;
+      a.status = status; a.bookingNo = bookingNo; a.memo = memo;
+    } else {
+      a = {
+        id: uid('s'), name: name, checkin: ci, checkout: co,
+        inTime: inTime, outTime: outTime, address: addr,
+        status: status, bookingNo: bookingNo, memo: memo, expenseId: null
+      };
+      t.accommodations.push(a);
+    }
+    syncStayExpense(t, a, amount, currency);
+
+    touch(t);
+    selDay = ci;
+    save(); closeSheet(); render(); toast(id ? '숙소를 저장했어요.' : '숙소를 추가했어요.');
+  }
+
+  function askDeleteStay(t, id) {
+    var a = null, k;
+    for (k = 0; k < t.accommodations.length; k++) if (t.accommodations[k].id === id) a = t.accommodations[k];
+    if (!a) return;
+    var e = stayExpenseOf(t, a);
+    openSheet('<h2>숙소를 삭제할까요?</h2>'
+      + '<p class="lead">' + esc(a.name || '숙소') + ' 정보가 지워집니다'
+      + (e && e.amount ? ' · 경비에 연결된 숙박비(' + esc(moneyText(e.amount, e.currency)) + ')도 함께 빠집니다' : '') + '.</p>'
+      + '<button class="btn danger" data-act="del-stay" data-id="' + esc(a.id) + '" type="button">삭제</button>'
+      + '<button class="btn ghost" data-act="edit-stay" data-id="' + esc(a.id) + '" type="button">돌아가기</button>', 'del-stay');
+  }
+
+  function deleteStay(t, id) {
+    var a = null;
+    t.accommodations = t.accommodations.filter(function (x) {
+      if (x.id === id) { a = x; return false; }
+      return true;
+    });
+    if (!a) return;
+    if (a.expenseId) {
+      t.expenses = t.expenses.filter(function (e) { return e.id !== a.expenseId; });
+    }
+    touch(t); save(); closeSheet(); render(); toast('숙소를 삭제했어요.');
   }
 
   /* ================= sheets: budget & rates ================= */
@@ -1989,13 +2367,14 @@
 
   function shareMerge(base, local, remote) {
     var out = JSON.parse(JSON.stringify(remote || {}));
-    ['title', 'start', 'end', 'from', 'to', 'cities', 'budget'].forEach(function (k) {
+    ['title', 'start', 'end', 'from', 'to', 'cities', 'type', 'budget'].forEach(function (k) {
       var was = base ? base[k] : undefined;
       if (JSON.stringify(local[k]) !== JSON.stringify(was)) out[k] = local[k];
     });
     out.itinerary = shareMergeList(base && base.itinerary, local.itinerary, remote.itinerary);
     out.expenses = shareMergeList(base && base.expenses, local.expenses, remote.expenses);
     out.checks = shareMergeList(base && base.checks, local.checks, remote.checks);
+    out.accommodations = shareMergeList(base && base.accommodations, local.accommodations, remote.accommodations);
     out.updatedAt = local.updatedAt || remote.updatedAt;
     return out;
   }
@@ -2084,7 +2463,7 @@
   function isEditingSheet() {
     var root = $('#sheetRoot');
     if (!root || !root.classList.contains('open')) return false;
-    return sheetKind === 'trip' || sheetKind === 'itin' || sheetKind === 'exp' || sheetKind === 'budget';
+    return sheetKind === 'trip' || sheetKind === 'itin' || sheetKind === 'exp' || sheetKind === 'budget' || sheetKind === 'stay';
   }
 
   var shareMissing = {};
@@ -2424,6 +2803,11 @@
       case 'add-itin':
         if (!t) return;
         openItinForm(t, null, el.getAttribute('data-date')); return;
+      case 'add-stay': if (t) openStayForm(t, null, el.getAttribute('data-date')); return;
+      case 'edit-stay': if (t) openStayForm(t, id); return;
+      case 'save-stay': if (t) saveStay(t, id); return;
+      case 'ask-del-stay': if (t) askDeleteStay(t, id); return;
+      case 'del-stay': if (t) deleteStay(t, id); return;
       case 'edit-itin':
         if (!t) return;
         openItinForm(t, id); return;
@@ -2517,6 +2901,23 @@
         var seg = el.parentNode;
         pendingSeg[seg.id] = val;
         $$('button', seg).forEach(function (b) { b.classList.toggle('on', b === el); });
+        if (seg.id === 't-type') {
+          var dom = val === 'domestic';
+          var air = $('#t-air');
+          if (air) air.style.display = dom ? 'none' : '';
+          var lbl = $('#t-cities-label');
+          if (lbl) lbl.textContent = dom ? '도시' : '도시 · 국가';
+          var cinp = $('#t-cities');
+          if (cinp) {
+            cinp.placeholder = dom ? '예: 부산 · 경주' : '체코 · 오스트리아';
+            // 해외에서 국내로 바꾸면 국가가 섮인 도시·국가 값을 비워 도시만 적게 한다
+            var orig = cinp.getAttribute('data-orig') || '';
+            if (dom && orig && cinp.value === orig) cinp.value = '';
+            else if (!dom && !cinp.value.trim()) cinp.value = orig;
+          }
+          var hint = $('#t-type-hint');
+          if (hint) hint.textContent = dom ? '국내 여행은 공항·국가 없이 도시와 일정만 기록합니다.' : '해외 여행은 공항과 환율을 함께 기록합니다.';
+        }
         return;
       case 'backup-download': downloadBackup(); return;
       case 'open-import': $('#backupFile').click(); return;
@@ -2561,6 +2962,26 @@
         placeCoords = null;
         refreshPlaceNote();
       }
+      return;
+    }
+    if (tgt.id === 's-in' || tgt.id === 's-out') {
+      var ci2 = ($('#s-in') || {}).value || '';
+      var co2 = ($('#s-out') || {}).value || '';
+      var nt = $('#s-nights');
+      if (nt) {
+        var ntx = stayNightsText(ci2, co2);
+        if (ci2 && co2 && co2 > ci2) ntx += ' · ' + mdShort(ci2) + ' ~ ' + mdShort(co2);
+        nt.textContent = ntx;
+      }
+      return;
+    }
+    if (tgt.id === 's-amount' || tgt.id === 's-currency') {
+      var samt = Number(String((($('#s-amount') || {}).value || '0')).replace(/[^\d.]/g, '')) || 0;
+      var scur = ($('#s-currency') || {}).value || 'KRW';
+      var spv = $('#s-preview');
+      if (spv) spv.textContent = samt
+        ? moneyText(samt, scur) + ' · 경비에 숙박비로 함께 집계'
+        : '금액을 넣으면 경비 탭에 숙박비로 들어갑니다';
       return;
     }
     if (tgt.id === 'e-amount' || tgt.id === 'e-currency') {

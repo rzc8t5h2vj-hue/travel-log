@@ -1450,7 +1450,7 @@
       sub = '체크인' + (a.inTime ? ' ' + a.inTime : '') + (nights ? ' · ' + nights + '박' : '');
     } else if (day === co) {
       tag = '체크아웃';
-      sub = '체크아웃' + (a.outTime ? ' ' + a.outTime : '') + ' · ' + mdShort(a.checkin) + '부터';
+      sub = '체크아웃' + (a.outTime ? ' ' + a.outTime : '') + (nights ? ' · ' + nights + '박' : '');
     } else {
       tag = '숙박';
       sub = (dayDiff(day, a.checkin) + 1) + '박째 · 체크아웃 ' + mdShort(co);

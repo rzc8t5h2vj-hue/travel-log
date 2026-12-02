@@ -166,13 +166,14 @@
   }
   .tl-num.planned{background:var(--terra)}
   .tl-hop{
-    position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);z-index:3;
-    width:22px;height:22px;border-radius:50%;background:var(--surface);
+    position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:3;
+    width:24px;height:24px;border-radius:50%;background:var(--surface);
     border:1px solid #DCD3C2;color:var(--green);text-decoration:none;
     display:flex;align-items:center;justify-content:center;
     box-shadow:0 1px 3px rgba(31,36,33,.06);
   }
-  .tl-hop svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .tl-hop:active{background:var(--green-soft)}
+  .tl-hop svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .tl-main{min-width:0;padding-top:1px}
   .tl-title{font-size:16px;font-weight:700;letter-spacing:-.012em;line-height:1.32;word-break:keep-all}
   .tl-title .chip.st{vertical-align:1.5px;margin-left:2px}
@@ -574,6 +575,7 @@
   .place-opt b{display:block;font-size:13px;font-weight:700;letter-spacing:-.005em}
   .place-opt span{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .i-quick .btn{margin-top:9px}
   @media(max-width:359px){
     h1{font-size:24px}
     .pass .code{font-size:26px}
@@ -1727,7 +1729,7 @@
         + ' · 체크아웃 ' + mdShort(co) + (a.outTime ? ' ' + a.outTime : '');
     } else if (day === co) {
       tag = '체크아웃'; cls = ' out';
-      sub = '체크아웃' + (a.outTime ? ' ' + a.outTime : '') + (nights ? ' · ' + nights + '박' : '') + ' · 짐 두기 확인';
+      sub = '체크아웃' + (a.outTime ? ' ' + a.outTime : '') + (nights ? ' · ' + nights + '박' : '');
     } else {
       tag = '숙박 중'; cls = ' mid';
       sub = (dayDiff(day, a.checkin) + 1) + '박째 · 체크아웃 ' + mdShort(co) + (a.outTime ? ' ' + a.outTime : '');
@@ -2033,6 +2035,7 @@
       +   '<button class="place-btn" data-act="find-place" type="button">검색</button></div>'
       +   '<div class="place-results" id="i-place-results"></div>'
       +   '<div class="place-msg' + (placeCoords ? ' ok' : '') + '" id="i-place-note">' + esc(placeNoteText()) + '</div>'
+      +   '<div class="i-quick" id="i-quick"></div>'
       + '</div>'
       + '<div class="two"><div class="field"><label>날짜</label><select id="i-date">'
       + days.map(function (d, idx) {
@@ -2046,7 +2049,7 @@
       +   '<div class="place-row"><input id="i-place" type="text" value="' + esc(it ? it.place : '') + '" placeholder="예: 인천공항, Charles Bridge" autocomplete="off">'
       +   '<button class="place-btn" data-act="find-place-here" type="button">위치 찾기</button></div>'
       +   '<input type="hidden" id="i-addr" value="' + esc(it ? (it.addr || '') : '') + '">'
-      +   '<div class="field-hint" id="i-place-hint">' + (it && it.addr ? esc(it.addr) : '장소를 비우면 이름만으로 일정을 저장합니다.') + '</div>'
+      +   '<div class="field-hint" id="i-place-hint">' + (it && it.addr ? esc(trimAddr(it.place, it.addr)) : '장소를 비우면 이름만으로 일정을 저장합니다.') + '</div>'
       + '</div>'
       + '<div class="field"><label>메모 (예약번호 · 교통편)</label><textarea id="i-memo" rows="2" placeholder="예: 레기오젯 08:00 · 좌석 예약">' + esc(it ? it.memo : '') + '</textarea></div>'
       + '<div class="field"><label>금액 (선택)</label><div class="amount-row">'
@@ -2063,11 +2066,20 @@
   /* ================= place search (Nominatim) ================= */
   function placeNoteText() {
     if (placeCoords) {
-      return '📍 ' + placeCoords.place
-        + (placeCoords.addr ? ' · ' + placeCoords.addr : '')
+      var a = trimAddr(placeCoords.place, placeCoords.addr);
+      return '📍 ' + placeCoords.place + (a ? ' · ' + a : '')
         + ' · ' + Number(placeCoords.lat).toFixed(4) + ', ' + Number(placeCoords.lng).toFixed(4);
     }
     return '검색해서 고르면 지도에 표시됩니다 · 해외는 영문 이름이 잘 찾아집니다.';
+  }
+  // 주소 앞부분이 장소 이름과 겹치면 떼어 두 번 나오지 않게 한다
+  function trimAddr(label, addr) {
+    var a = String(addr || ''), l = String(label || '');
+    if (!a) return '';
+    if (l && a.toLowerCase().indexOf(l.toLowerCase()) === 0) {
+      a = a.slice(l.length).replace(/^[\s,·\-]+/, '');
+    }
+    return a;
   }
   function refreshPlaceNote() {
     var n = $('#i-place-note');
@@ -2075,7 +2087,8 @@
     n.className = 'place-msg' + (placeCoords ? ' ok' : '');
     n.textContent = placeNoteText();
     var hint = $('#i-place-hint');
-    if (hint) hint.textContent = (placeCoords && placeCoords.addr) ? placeCoords.addr : '장소를 비우면 이름만으로 일정을 저장합니다.';
+    if (hint) hint.textContent = (placeCoords && placeCoords.addr)
+      ? trimAddr(placeCoords.place, placeCoords.addr) : '장소를 비우면 이름만으로 일정을 저장합니다.';
     var addr = $('#i-addr');
     if (addr) addr.value = placeCoords ? (placeCoords.addr || '') : '';
   }
@@ -2127,7 +2140,15 @@
     var box = $('#i-place-results');
     if (box) box.innerHTML = '';
     refreshPlaceNote();
-    toast('장소를 채왔어요. 저장하면 일정에 들어갑니다.');
+    // 새 일정을 넣는 중이면 고른 장소로 바로 저장할 수 있는 버튼을 띄운다
+    var qk = $('#i-quick');
+    if (qk) {
+      var first = $('#sheetBody .btn.primary[data-act="save-itin"]');
+      var editing = first && first.getAttribute('data-id');
+      qk.innerHTML = editing ? ''
+        : '<button class="btn primary small" data-act="save-itin" data-id="" type="button">이 장소로 바로 일정 추가</button>';
+    }
+    toast('장소를 채웠어요. 저장하면 일정에 들어갑니다.');
   }
   // 저장할 때 좌표가 없으면 조용히 한 번 찾아본다 (실패해도 일정 저장은 그대로)
   function autoPlace(it, place) {

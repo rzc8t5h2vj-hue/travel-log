@@ -194,7 +194,9 @@
   }
   .tl-mv:active{background:var(--green-soft)}
   .tl-mv[disabled]{opacity:.28;color:var(--faint);cursor:default}
-  /* 숙소는 번호 없이 같은 흐름 안에 기본으로 놓인다 */
+  .tl-del{color:#A9532F;border-color:#EBD9CE;font-size:14px}
+  .tl-del:active{background:var(--terra-soft)}
+  /* 숙소는 그날 경로의 마지막 번호로 놓인다 */
   .tl-stay{background:#F4F7F1;border:1px solid #E3EADD;border-radius:13px;padding:9px 10px 9px 9px;margin:1px 0 7px}
   .tl-stay .tl-rail::after{display:none}
   .tl-bed{
@@ -202,6 +204,10 @@
     color:var(--green);display:flex;align-items:center;justify-content:center;position:relative;z-index:2;
   }
   .tl-bed svg{width:14px;height:14px}
+  /* 마지막 번호로 놓이는 숙소 자리 */
+  .tl-num.stay{background:var(--surface);border:1px solid #C3D2BE;color:var(--green);box-shadow:none}
+  .tl-addr{display:inline-flex;align-items:center;gap:3px;max-width:215px;color:var(--muted);font-size:10.5px;font-weight:500}
+  .tl-addr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tl-stay .tl-title{font-size:14.5px;font-weight:700}
   .tl-stay-tag{
     display:inline-block;margin-right:5px;vertical-align:1.5px;border-radius:5px;padding:1.5px 6px;
@@ -511,6 +517,11 @@
     transition:opacity .2s,transform .2s;
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.act{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:8px 9px 8px 15px}
+  .toast-btn{
+    flex:0 0 auto;background:rgba(247,243,235,.14);border:1px solid rgba(247,243,235,.35);color:#F7F3EB;
+    border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;
+  }
   .empty-state{text-align:center;padding:56px 20px;color:var(--muted);font-size:13.5px}
   .empty-state b{display:block;font-family:"Song Myung",serif;font-size:18px;color:var(--ink);font-weight:400;margin-bottom:6px}
 
@@ -593,6 +604,24 @@
   .place-opt span{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .i-quick .btn{margin-top:9px}
+
+  /* ---------- 장소 추가 시트 (검색 전용) ---------- */
+  .pa-box{background:#F7F4EC;border:1px solid #EDE5D6;border-radius:14px;padding:11px 12px 9px;margin-top:12px}
+  .pa-head{display:flex;align-items:baseline;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--faint);margin-bottom:6px}
+  .pa-head b{font-size:11px;letter-spacing:0;color:var(--green)}
+  .pa-row{display:flex;align-items:flex-start;gap:8px;padding:3.5px 0;font-size:13px;line-height:1.35;color:var(--ink);word-break:keep-all}
+  .pa-row .pa-n{
+    flex:0 0 18px;height:18px;border-radius:50%;background:var(--green);color:#FFFDF9;
+    font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:0;
+    font-variant-numeric:tabular-nums;
+  }
+  .pa-row.stay .pa-n{background:var(--surface);border:1px solid #C3D2BE;color:var(--green)}
+  .pa-row .pa-t{min-width:0}
+  .pa-row .pa-t small{display:block;font-size:10.5px;font-weight:500;color:var(--faint);margin-top:1px}
+  .pa-empty{font-size:11.5px;color:var(--faint);padding:1px 0}
+  .pa-direct{margin-top:12px;background:none;border:none;padding:4px 0;font-size:11.5px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+  .pa-note{font-size:11.5px;font-weight:600;color:var(--green);margin-top:6px;min-height:16px;line-height:1.4}
+  .pa-note.warn{color:var(--terra)}
 
   /* ---------- 장소 상세 시트 ---------- */
   .place-head{background:#F4F7F1;border:1px solid #E3EADD;border-radius:14px;padding:12px 13px 11px;margin:0 0 12px}
@@ -913,6 +942,14 @@
     var way = q.slice(1, q.length - 1).map(encodeURIComponent).join('%7C');
     return 'https://www.google.com/maps/dir/?api=1&origin=' + origin + '&destination=' + dest
       + (way ? '&waypoints=' + way : '');
+  }
+  // 그날 길찾기에 쓸 순서: 번호 순서의 장소들 + 그날 묵는 숙소(마지막)
+  function dayRouteStops(t, day) {
+    var stops = dayItems(t, day).filter(hasCoords);
+    var nights = staysOnDay(t, day).filter(function (a) {
+      return hasStayCoords(a) && (a.checkout || a.checkin) > day;
+    });
+    return stops.concat(nights);
   }
   function gmapPlaceHref(i) {
     if (!i) return '';
@@ -1463,10 +1500,11 @@
     var stays = staysOnDay(t, selDay);
 
     var idx = dayIndex(t, selDay);
-    var rows = stays.map(function (a) { return stayRowHTML(t, a, selDay); })
-      .concat(items.map(function (i, n) { return itinRowHTML(t, i, n, items); }));
+    // 위에서 아래로 1, 2, 3… 장소를 세우고, 그날 묵는 숙소를 마지막 번호로 붙인다
+    var rows = items.map(function (i, n) { return itinRowHTML(t, i, n, items); })
+      .concat(stays.map(function (a, k) { return stayRowHTML(t, a, selDay, items.length + k + 1); }));
     var count = [];
-    if (items.length) count.push('일정 ' + items.length + '건');
+    if (items.length) count.push('장소 ' + items.length + '곳');
     if (stays.length) count.push('숙소 ' + stays.length);
     var body;
     if (!rows.length) {
@@ -1496,9 +1534,9 @@
         + (withPlace ? ' · <b style="font-weight:600">위치 찾기</b>로 좌표를 저장해 주세요' : '') + '</div></div>';
     }
     var sub = stops.length ? stops.length + '곳 · 순서대로' : '투숙 중인 숙소';
-    if (stops.length && stays.length) sub += ' · 숙소 ' + stays.length;
+    if (stops.length && stays.length) sub += (dayRouteStops(t, selDay).length > stops.length) ? ' · 숙소까지' : ' · 숙소 1';
     var foot = stops.length
-      ? '<a class="mc-btn" data-gmap href="' + esc(gmapHref(stops)) + '" target="_blank" rel="noopener">구글 지도로 길찾기 ↗</a>'
+      ? '<a class="mc-btn" data-gmap href="' + esc(gmapHref(dayRouteStops(t, selDay))) + '" target="_blank" rel="noopener">구글 지도로 길찾기 ↗</a>'
       : (stays.length ? '<a class="mc-btn" data-gmap href="' + esc(stayGmapHref(stays[0])) + '" target="_blank" rel="noopener">숙소 지도 열기 ↗</a>' : '');
     return '<div class="map-card' + (mapCollapsed ? ' collapsed' : '') + '" id="mapCard">'
       + '<button class="mc-head" data-act="toggle-map" type="button">'
@@ -1611,14 +1649,15 @@
     var chips = '';
     if (e && e.amount) {
       chips = '<span class="chip cost' + (planned ? ' planned' : '') + '">' + (planned ? '약 ' : '') + esc(moneyText(e.amount, e.currency)) + '</span>';
-    } else {
-      chips = '<span class="chip cost none">예산 미정</span>';
     }
     var label = stopLabel(i);
     var placeChip = '';
-    if (label) {
+    if (label && label !== i.title) {
       placeChip = '<a class="tl-place" data-gmap href="' + esc(gmapPlaceHref(i)) + '" target="_blank" rel="noopener">'
-        + pinSVG() + '<span>' + esc(label === i.title ? '지도에서 보기' : label) + '</span></a>';
+        + pinSVG() + '<span>' + esc(label) + '</span></a>';
+    } else if (label && i.addr) {
+      // 이름이 곧 장소면 주소를 작게 보여 준다 (지도로 나가는 링크는 장소 상세에 있다)
+      placeChip = '<span class="tl-addr">' + pinSVG() + '<span>' + esc(trimAddr(label, i.addr)) + '</span></span>';
     }
     // 이 장소 안의 세부 일정 (최대 3줄 + 나머지 개수)
     var subs = (i.subItems || []).filter(function (s) { return s && (s.text || s.time); });
@@ -1653,6 +1692,7 @@
       +     (num > 1 ? '' : ' disabled') + ' aria-label="순서 위로">↑</button>'
       +   '<button class="tl-mv" data-act="move-itin" data-id="' + esc(i.id) + '" data-dir="1" type="button"'
       +     (total && num < total ? '' : ' disabled') + ' aria-label="순서 아래로">↓</button>'
+      +   '<button class="tl-mv tl-del" data-act="del-itin" data-id="' + esc(i.id) + '" type="button" aria-label="이 장소를 경로에서 빼기">×</button>'
       + '</div>'
       + '</div>';
   }
@@ -1805,8 +1845,8 @@
       + '<button class="add-row solid" data-act="add-stay" type="button" style="margin-top:12px">＋ 숙소 추가</button>';
   }
 
-  // 숙소는 머무는 모든 Day의 일정 목록에 번호 없는 기본 항목으로 함께 놓인다
-  function stayRowHTML(t, a, day) {
+  // 숙소는 그날 경로의 마지막 번호로 함께 놓인다 (예: 1. 이곳 2. 저곳 3. 숙소)
+  function stayRowHTML(t, a, day, num) {
     var co = a.checkout || a.checkin;
     var nights = stayNights(a);
     var e = stayExpenseOf(t, a);
@@ -1832,7 +1872,7 @@
         + pinSVG() + '<span>' + esc(a.address || a.place || a.name || '숙소 위치') + '</span></a>';
     }
     return '<div class="tl-row tl-stay" data-act="edit-stay" data-id="' + esc(a.id) + '">'
-      + '<div class="tl-rail"><span class="tl-bed">' + bedSVG('') + '</span>' + '</div>'
+      + '<div class="tl-rail"><span class="tl-num stay">' + esc(String(num || '')) + '</span></div>'
       + '<div class="tl-main">'
       +   '<div class="tl-title"><span class="tl-stay-tag' + cls + '">' + tag + '</span>' + esc(a.name || '숙소')
       +     ' <span class="chip st ' + (planned ? 'planned' : 'confirmed') + '">' + (planned ? '예정' : '확정') + '</span></div>'
@@ -1951,12 +1991,34 @@
 
   /* ================= toast & sheet ================= */
   var toastTimer = null;
-  function toast(msg) {
+  var toastUndo = null;
+  function toast(msg, actionLabel, onAction) {
     var el = $('#toast');
-    el.textContent = msg;
-    el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
+    el.classList.remove('act');
+    el.onclick = null;
+    toastUndo = null;
+    if (actionLabel && onAction) {
+      el.innerHTML = '<span>' + esc(msg) + '</span>'
+        + '<button class="toast-btn" type="button">' + esc(actionLabel) + '</button>';
+      el.classList.add('act');
+      toastUndo = onAction;
+      el.onclick = function (e) {
+        if (!toastUndo) return;
+        if (!e.target.closest || !e.target.closest('.toast-btn')) return;
+        var fn = toastUndo; toastUndo = null; el.onclick = null;
+        el.classList.remove('show'); el.classList.remove('act');
+        clearTimeout(toastTimer);
+        fn();
+      };
+    } else {
+      el.textContent = msg;
+    }
+    el.classList.add('show');
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show'); el.classList.remove('act');
+      el.onclick = null; toastUndo = null;
+    }, actionLabel ? 5200 : 2000);
   }
 
   function openSheet(html, kind) {
@@ -2108,6 +2170,161 @@
     save(); closeSheet(); render(); toast('여행을 삭제했어요.');
   }
 
+  /* ================= sheets: 장소 추가 (검색만) ================= */
+  var placeAddDay = null;      // 지금 장소를 넣고 있는 Day
+  var placeAddQ = '';          // 마지막으로 찾은 검색어 (같은 말 다시 찾지 않게)
+  var placeAddTimer = null;
+
+  function openPlaceSheet(t, date) {
+    var days = tripDays(t);
+    var cur = date || selDay || days[0] || t.start || todayYmd();
+    placeAddDay = cur;
+    placeAddQ = '';
+    placeResults = [];
+    var idx = days.indexOf(cur);
+    var html = '<h2>장소 추가</h2>'
+      + '<p class="lead">Day ' + (idx >= 0 ? (idx + 1) + ' · ' + mdShort(cur) : dotted(cur)) + ' 경로 맨 끝에 붙어요. 검색해서 누를 때마다 계속 쌓입니다.</p>'
+      + '<div class="field">'
+      +   '<div class="place-row"><input id="p-search" type="search" placeholder="장소 이름 (예: Prague Castle)" autocomplete="off" enterkeyhint="search">'
+      +   '<button class="place-btn" data-act="find-place-add" type="button">검색</button></div>'
+      +   '<div class="place-msg" id="p-note">해외 장소는 영문·현지어 이름으로 찾아 주세요.</div>'
+      +   '<div class="place-results" id="p-results"></div>'
+      + '</div>'
+      + '<div class="pa-box">' + placeAddListHTML(t, cur) + '</div>'
+      + '<button class="pa-direct" data-act="direct-place" type="button">목록에 없는 곳은 직접 이름으로 추가</button>'
+      + '<div id="p-direct-box"></div>'
+      + '<button class="btn ghost" data-act="close-sheet" type="button" style="margin-top:14px">완료</button>';
+    openSheet(html, 'place');
+    setTimeout(function () {
+      var el = $('#p-search');
+      if (el) el.focus();
+    }, 140);
+  }
+
+  function placeAddListHTML(t, day) {
+    var items = dayItems(t, day);
+    var stays = staysOnDay(t, day);
+    var rows = items.map(function (i, n) {
+      return '<div class="pa-row"><span class="pa-n">' + (n + 1) + '</span>'
+        + '<span class="pa-t">' + esc(i.title || i.place || '장소')
+        + (i.time ? '<small>' + esc(i.time) + '</small>' : '') + '</span></div>';
+    }).concat(stays.map(function (a, k) {
+      return '<div class="pa-row stay"><span class="pa-n">' + (items.length + k + 1) + '</span>'
+        + '<span class="pa-t">' + esc(a.name || '숙소') + '<small>숙소 · 자동 표시</small></span></div>';
+    }));
+    return '<div class="pa-head"><span>이 DAY 경로</span><b>' + items.length + '곳' + (stays.length ? ' + 숙소 ' + stays.length : '') + '</b></div>'
+      + (rows.length ? rows.join('') : '<div class="pa-empty">아직 없어요. 검색해서 첫 장소를 넣어 보세요.</div>');
+  }
+
+  function refreshPlaceAddList() {
+    var t = activeTrip();
+    var list = $('.pa-box');
+    if (!t || !list) return;
+    list.innerHTML = placeAddListHTML(t, placeAddDay);
+  }
+
+  function findPlaceAdd(quiet) {
+    var box = $('#p-results');
+    var note = $('#p-note');
+    var q = String((($('#p-search') || {}).value) || '').trim();
+    if (q.length < 2) {
+      if (!quiet && q) { if (note) note.textContent = '두 글자 이상 적어 주세요.'; }
+      if (box && !quiet) box.innerHTML = '';
+      return;
+    }
+    if (quiet && q === placeAddQ) return;
+    placeAddQ = q;
+    if (note) { note.className = 'pa-note'; note.textContent = ''; }
+    if (box) box.innerHTML = '<div class="place-msg">장소를 찾는 중…</div>';
+    geocodeSearch(q).then(function (list) {
+      if (String((($('#p-search') || {}).value) || '').trim() !== q) return; // 그새 다른 말을 쳤으면 버린다
+      var now = $('#p-results');
+      if (!now) return;
+      // 같은 장소가 여러 건 나오면 한 번만 (이름 + 주소가 같으면 같은 곳으로 본다)
+      var seen = {}, uniq = [];
+      (Array.isArray(list) ? list : []).forEach(function (c) {
+        var key = (shortPlaceLabel(c) + '|' + shortAddress(c)).toLowerCase();
+        if (seen[key]) return;
+        seen[key] = 1; uniq.push(c);
+      });
+      placeResults = uniq.slice(0, 6);
+      if (!placeResults.length) {
+        now.innerHTML = '<div class="place-msg">검색 결과가 없어요. 국내는 한글, 해외는 영문·현지어 이름으로 다시 해 보세요.</div>';
+        return;
+      }
+      now.innerHTML = placeResults.map(function (c, idx) {
+        return '<button class="place-opt" data-act="pick-place-add" data-i="' + idx + '" type="button">'
+          + '<b>' + esc(shortPlaceLabel(c)) + '</b>'
+          + '<span>' + esc(shortAddress(c)) + '</span>'
+          + '</button>';
+      }).join('');
+    }).catch(function () {
+      var now = $('#p-results');
+      if (now) now.innerHTML = '<div class="place-msg">장소를 찾지 못했어요. 잠시 후 다시 시도해 주세요.</div>';
+    });
+  }
+
+  function addPlaceToDay(t, date, d) {
+    var list = stampDayOrders(t, date);
+    var it = {
+      id: uid('i'), date: date, time: '', title: String(d.title || '').trim(), memo: '', status: 'planned',
+      place: d.place || '', addr: d.addr || '',
+      lat: numOrNull(d.lat), lng: numOrNull(d.lng),
+      order: list.length + 1, expenseId: null, subItems: []
+    };
+    t.itinerary.push(it);
+    touch(t);
+    selDay = date;
+    save();
+    render();
+    refreshPlaceAddList();
+    return it;
+  }
+
+  function pickPlaceAdd(idx) {
+    var c = placeResults[Number(idx)];
+    var t = activeTrip();
+    if (!c || !t) return;
+    var label = shortPlaceLabel(c);
+    var lat = numOrNull(c.lat), lng = numOrNull(c.lon);
+    var it = addPlaceToDay(t, placeAddDay, {
+      title: label, place: label, addr: shortAddress(c), lat: lat, lng: lng
+    });
+    var note = $('#p-note');
+    var n = dayItems(t, placeAddDay).indexOf(it) + 1;
+    if (note) { note.className = 'pa-note'; note.innerHTML = '✓ ' + esc(label) + ' · ' + n + '번째로 붙었어요'; }
+    var box = $('#p-results');
+    if (box) box.innerHTML = '';
+    placeAddQ = '';
+    var si = $('#p-search');
+    if (si) { si.value = ''; si.focus(); }
+  }
+
+  function openDirectPlace() {
+    var box = $('#p-direct-box');
+    if (!box) return;
+    box.innerHTML = '<div class="place-row" style="margin-top:10px">'
+      + '<input id="p-direct" type="text" placeholder="장소 이름만 적기 (예: 동네 맛집)" autocomplete="off" enterkeyhint="done">'
+      + '<button class="place-btn" data-act="save-direct-place" type="button">추가</button></div>'
+      + '<div class="field-hint">좌표 없이 이름만 넣어요. 나중에 장소를 눌러 위치를 찾을 수 있습니다.</div>';
+    var el = $('#p-direct');
+    if (el) el.focus();
+  }
+
+  function saveDirectPlace() {
+    var t = activeTrip();
+    var el = $('#p-direct');
+    var name = String((el && el.value) || '').trim();
+    if (!t) return;
+    if (!name) { if (el) el.focus(); return; }
+    var it = addPlaceToDay(t, placeAddDay, { title: name });
+    var box = $('#p-direct-box');
+    if (box) box.innerHTML = '';
+    var note = $('#p-note');
+    var n = dayItems(t, placeAddDay).indexOf(it) + 1;
+    if (note) { note.className = 'pa-note'; note.innerHTML = '✓ ' + esc(name) + ' · ' + n + '번째로 붙었어요'; }
+  }
+
   /* ================= sheets: itinerary (장소) ================= */
   var draftSub = [];          // 장소 상세 시트에서 편집 중인 세부 일정
   var editItinId = null;      // 지금 열어 둔 장소(일정) id
@@ -2126,34 +2343,27 @@
       ? { place: it.place, lat: Number(it.lat), lng: Number(it.lng), addr: it.addr || '' }
       : null;
     placeResults = [];
-    var html = '<h2>' + (it ? '장소 · 세부일정' : '장소 추가') + '</h2>'
+    var html = '<h2>' + (it ? '장소 · 세부일정' : '장소') + '</h2>'
       + '<p class="lead">' + (it
-          ? '이 장소에서 할 일을 세부 일정으로 적어 두면 Day 목록 카드에도 함께 보입니다.'
-          : '장소를 검색해 고르면 이름·주소·좌표가 함께 채워져요. 추가한 장소를 누르면 세부 일정을 적을 수 있습니다.')
+          ? '방문 시간을 정하고, 이 장소에서 할 일을 세부 일정으로 적어 두세요. Day 목록 카드에도 함께 보입니다.'
+          : '장소 이름과 위치를 적어 두세요.')
       + '</p>'
       + (it ? placeHeadHTML(t, it) : '')
-      + (it ? subSecHTML() : '')
-      + '<div class="field">'
-      +   '<label>장소 검색</label>'
-      +   '<div class="place-row"><input id="i-search" type="search" placeholder="예: 프라하성, Charles Bridge" autocomplete="off" enterkeyhint="search">'
-      +   '<button class="place-btn" data-act="find-place" type="button">검색</button></div>'
-      +   '<div class="place-results" id="i-place-results"></div>'
-      +   '<div class="place-msg' + (placeCoords ? ' ok' : '') + '" id="i-place-note">' + esc(placeNoteText()) + '</div>'
-      +   '<div class="i-quick" id="i-quick"></div>'
-      + '</div>'
       + '<div class="two dt"><div class="field"><label>날짜</label><select id="i-date">'
       + days.map(function (d, idx) {
           return '<option value="' + d + '"' + (d === curDate ? ' selected' : '') + '>Day ' + (idx + 1) + ' · ' + mdShort(d) + '(' + WD[parseYmd(d).getDay()] + ')</option>';
         }).join('')
       + (days.indexOf(curDate) < 0 ? '<option value="' + curDate + '" selected>기간 밖 · ' + dotted(curDate) + '</option>' : '')
       + '</select></div>'
-      + '<div class="field"><label>방문 시간</label><input id="i-time" type="time" value="' + esc(it ? it.time : '09:00') + '"></div></div>'
+      + '<div class="field"><label>방문 시간 <span style="font-weight:500;color:var(--faint)">(선택)</span></label><input id="i-time" type="time" value="' + esc(it ? it.time : '') + '"></div></div>'
+      + subSecHTML()
       + '<div class="field"><label>일정 이름</label><input id="i-title" type="text" value="' + esc(it ? it.title : '') + '" placeholder="예: 프라하성 입장"></div>'
       + '<div class="field"><label>장소 (지도 · 구글 지도)</label>'
       +   '<div class="place-row"><input id="i-place" type="text" value="' + esc(it ? it.place : '') + '" placeholder="예: 인천공항, Charles Bridge" autocomplete="off">'
       +   '<button class="place-btn" data-act="find-place-here" type="button">위치 찾기</button></div>'
       +   '<input type="hidden" id="i-addr" value="' + esc(it ? (it.addr || '') : '') + '">'
-      +   '<div class="field-hint" id="i-place-hint">' + (it && it.addr ? esc(trimAddr(it.place, it.addr)) : '장소를 비우면 이름만으로 일정을 저장합니다.') + '</div>'
+      +   '<div class="place-results" id="i-place-results"></div>'
+      +   '<div class="field-hint" id="i-place-hint">' + (it && it.addr ? esc(trimAddr(it.place, it.addr)) : '장소를 비우면 이름만으로 장소를 기록합니다.') + '</div>'
       + '</div>'
       + '<div class="field"><label>메모 (예약번호 · 교통편)</label><textarea id="i-memo" rows="2" placeholder="예: 레기오젯 08:00 · 좌석 예약">' + esc(it ? it.memo : '') + '</textarea></div>'
       + '<div class="field"><label>금액 (선택)</label><div class="amount-row">'
@@ -2307,12 +2517,13 @@
   }
   function refreshPlaceNote() {
     var n = $('#i-place-note');
-    if (!n) return;
-    n.className = 'place-msg' + (placeCoords ? ' ok' : '');
-    n.textContent = placeNoteText();
+    if (n) {
+      n.className = 'place-msg' + (placeCoords ? ' ok' : '');
+      n.textContent = placeNoteText();
+    }
     var hint = $('#i-place-hint');
     if (hint) hint.textContent = (placeCoords && placeCoords.addr)
-      ? trimAddr(placeCoords.place, placeCoords.addr) : '장소를 비우면 이름만으로 일정을 저장합니다.';
+      ? trimAddr(placeCoords.place, placeCoords.addr) : '장소를 비우면 이름만으로 장소를 기록합니다.';
     var addr = $('#i-addr');
     if (addr) addr.value = placeCoords ? (placeCoords.addr || '') : '';
   }
@@ -2466,15 +2677,28 @@
   }
 
   function deleteItin(t, id) {
-    var it = null;
+    var it = null, exp = null;
     t.itinerary = t.itinerary.filter(function (i) {
       if (i.id === id) { it = i; return false; }
       return true;
     });
     if (it && it.expenseId) {
+      exp = t.expenses.filter(function (e) { return e.id === it.expenseId; })[0] || null;
       t.expenses = t.expenses.filter(function (e) { return e.id !== it.expenseId; });
     }
-    touch(t); save(); closeSheet(); render(); toast('일정을 삭제했어요.');
+    touch(t); save(); closeSheet(); render();
+    if (!it) return;
+    var snap = JSON.parse(JSON.stringify(it));
+    var expSnap = exp ? JSON.parse(JSON.stringify(exp)) : null;
+    var tripId = t.id;
+    toast('경로에서 뺐어요 · ' + (snap.title || snap.place || '장소'), '되돌리기', function () {
+      var tr = tripById(tripId);
+      if (!tr) return;
+      tr.itinerary.push(snap);
+      if (expSnap) tr.expenses.push(expSnap);
+      touch(tr); selDay = snap.date; save(); render();
+      toast('되돌렸어요');
+    });
   }
 
   /* ================= sheets: expense ================= */
@@ -3980,7 +4204,11 @@
         return;
       case 'add-itin':
         if (!t) return;
-        openItinForm(t, null, el.getAttribute('data-date')); return;
+        openPlaceSheet(t, el.getAttribute('data-date')); return;
+      case 'find-place-add': findPlaceAdd(false); return;
+      case 'pick-place-add': pickPlaceAdd(el.getAttribute('data-i')); return;
+      case 'direct-place': openDirectPlace(); return;
+      case 'save-direct-place': saveDirectPlace(); return;
       case 'add-stay': if (t) openStayForm(t, null, el.getAttribute('data-date')); return;
       case 'edit-stay': if (t) openStayForm(t, id); return;
       case 'save-stay': if (t) saveStay(t, id); return;
@@ -4146,6 +4374,13 @@
     handleAction(act, el);
   });
 
+  // 장소 추가 시트: 치는 동안 잠깐 쉬면 알아서 찾아 준다 (Nominatim 예절상 0.9초 쉼)
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'p-search') return;
+    clearTimeout(placeAddTimer);
+    placeAddTimer = setTimeout(function () { findPlaceAdd(true); }, 900);
+  });
+
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && $('#newCheck') && document.activeElement === $('#newCheck')) {
       e.preventDefault();
@@ -4155,6 +4390,15 @@
     if (e.key === 'Enter' && $('#i-search') && document.activeElement === $('#i-search')) {
       e.preventDefault();
       findPlace(false);
+    }
+    // 장소 추가 검색칸에서 엔터로 바로 검색 / 직접 이름으로 추가
+    if (e.key === 'Enter' && $('#p-search') && document.activeElement === $('#p-search')) {
+      e.preventDefault();
+      findPlaceAdd(false);
+    }
+    if (e.key === 'Enter' && $('#p-direct') && document.activeElement === $('#p-direct')) {
+      e.preventDefault();
+      saveDirectPlace();
     }
     // 세부 일정 내용칸에서 엔터로 바로 추가
     if (e.key === 'Enter' && $('#sub-text') && document.activeElement === $('#sub-text')) {

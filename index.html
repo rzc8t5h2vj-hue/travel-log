@@ -428,7 +428,7 @@
     position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;
     background:var(--bg);border-radius:22px 22px 0 0;
     padding:8px 20px calc(22px + env(safe-area-inset-bottom));
-    max-height:90vh;overflow-y:auto;animation:slideup .22s ease;
+    max-height:90vh;overflow-y:auto;overflow-x:hidden;animation:slideup .22s ease;
     box-shadow:0 -8px 30px -18px rgba(31,36,33,.5);
   }
   @keyframes slideup{from{transform:translateY(18px);opacity:.5}to{transform:none;opacity:1}}
@@ -445,6 +445,8 @@
   }
   .field textarea{resize:vertical;min-height:56px;line-height:1.5}
   .field input:focus,.field select:focus,.field textarea:focus{border-color:#A9B8A5;box-shadow:0 0 0 3px rgba(34,60,44,.06)}
+  /* iOS Safari는 time·date 입력칸의 고유 너비가 커서 그리드 칸을 넘는다 — 칸 안에 가둔다 */
+  .field input[type="time"],.field input[type="date"]{min-width:0;max-width:100%}
   .field select{
     background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2374736B' stroke-width='1.3'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 13px center;padding-right:32px;
@@ -453,6 +455,8 @@
   .two.dt{grid-template-columns:1.24fr 1fr}
   .three{display:grid;grid-template-columns:1.4fr .9fr .9fr;gap:9px}
   .amount-row{display:grid;grid-template-columns:1fr 92px;gap:8px}
+  /* 그리드 자식의 기본 min-width(auto) 때문에 내용이 칸을 밀어내며 시트 오른쪽이 잘리는 것을 막는다 */
+  .two>*,.three>*,.amount-row>*,.place-row>*,.sb-add>*{min-width:0}
   .seg{display:flex;gap:6px}
   .seg button{
     flex:1;border:1px solid var(--line);background:var(--surface);color:var(--muted);
@@ -652,13 +656,17 @@
   .sb-tm{display:inline-block;margin-right:6px;font-size:11.5px;font-weight:700;color:#3F5F49;font-variant-numeric:tabular-nums;vertical-align:1px}
   .sb-list .sb-item.done .sb-txt{color:var(--faint);text-decoration:line-through}
   .sb-del{padding:0 2px;margin:0;border:0;background:none;color:#B4AC9C;font-size:17px;line-height:1.2;cursor:pointer;align-self:center}
-  .sb-add{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:6px;margin-top:10px}
+  .sb-add{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:6px;align-items:stretch;margin-top:10px}
   .sb-add input{
-    width:100%;min-width:0;border:1px solid var(--line);background:#FFFDF9;border-radius:9px;
-    padding:9px 9px;font:inherit;font-size:13.5px;color:var(--ink);outline:none;
+    width:100%;min-width:0;height:38px;line-height:1;border:1px solid var(--line);background:#FFFDF9;border-radius:9px;
+    padding:0 9px;font:inherit;font-size:13.5px;color:var(--ink);outline:none;
     -webkit-appearance:none;appearance:none;
   }
-  .sb-add input[type="text"]#sub-time{font-variant-numeric:tabular-nums;text-align:center;padding:9px 4px}
+  /* 시간 칸: 아이폰 네이티브 시간 피커(type=time) — 비어 있어도 높이·정렬이 내용 칸과 같게 */
+  #sub-time{
+    min-height:38px;padding:0 4px;font-variant-numeric:tabular-nums;text-align:center;
+    font-size:13.5px;color:var(--ink);
+  }
   .sb-add input:focus{border-color:#A9B8A5;box-shadow:0 0 0 3px rgba(34,60,44,.06)}
   .sb-add button{border:1px solid var(--green);background:var(--green);color:#F5F0E6;border-radius:9px;padding:0 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
   @media(max-width:359px){
@@ -2447,7 +2455,7 @@
       + '<div class="sb-head"><b>세부 일정</b><span id="subCount">' + esc(subCountText()) + '</span></div>'
       + '<div class="sb-list" id="subList">' + subListHTML() + '</div>'
       + '<div class="sb-add">'
-      +   '<input id="sub-time" type="text" inputmode="numeric" maxlength="5" placeholder="10:30" aria-label="세부 일정 시간 (선택)">'
+      +   '<input id="sub-time" type="time" step="60" aria-label="세부 일정 시간 (선택)">'
       +   '<input id="sub-text" type="text" placeholder="예: 티켓 발권" aria-label="세부 일정 내용" enterkeyhint="done">'
       +   '<button data-act="sub-add" type="button">추가</button>'
       + '</div></div>';

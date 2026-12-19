@@ -809,9 +809,10 @@
     { c: 'CZK', s: 'Kč', n: '코루나' },
     { c: 'HUF', s: 'Ft', n: '포린트' },
     { c: 'GBP', s: '£', n: '파운드' },
-    { c: 'CHF', s: 'CHF', n: '프랑' }
+    { c: 'CHF', s: 'CHF', n: '프랑' },
+    { c: 'VND', s: '₫', n: '동' }
   ];
-  var DEFAULT_RATES = { KRW: 1, EUR: 1520, USD: 1395, JPY: 9.3, CZK: 61, HUF: 3.9, GBP: 1790, CHF: 1740 };
+  var DEFAULT_RATES = { KRW: 1, EUR: 1520, USD: 1395, JPY: 9.3, CZK: 61, HUF: 3.9, GBP: 1790, CHF: 1740, VND: 0.0516 };
   var CATS = ['항공', '숙박', '교통', '식비', '입장권', '쇼핑', '기타'];
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -2985,7 +2986,7 @@
   function openRates() {
     var rows = CUR.filter(function (c) { return c.c !== 'KRW'; }).map(function (c) {
       return '<div class="rate-row"><span class="rc">' + c.c + '</span>'
-        + '<input type="number" inputmode="decimal" step="0.01" data-rate="' + c.c + '" value="' + rateOf(c.c) + '">'
+        + '<input type="number" inputmode="decimal" step="any" data-rate="' + c.c + '" value="' + rateOf(c.c) + '">'
         + '<span class="unit">원</span></div>';
     }).join('');
     openSheet('<h2>환율 설정</h2><p class="lead">1 단위당 원화 금액입니다. 지출을 넣을 때 이 값으로 환산합니다.</p>'
@@ -4264,8 +4265,13 @@
       case 'save-rates':
         $$('#sheetBody input[data-rate]').forEach(function (inp) {
           var c = inp.getAttribute('data-rate');
-          var v = Number(String(inp.value).replace(/[^\d.]/g, ''));
-          if (v > 0) S.rates[c] = v;
+          var raw = String(inp.value == null ? '' : inp.value).trim().replace(/\s+/g, '');
+          if (/^0,/.test(raw)) raw = raw.replace(',', '.');   // 0,0516 처럼 쉼표로 적은 소수도 받는다
+          else raw = raw.replace(/,/g, '');                    // 1,520 같은 천 단위 쉼표는 지운다
+          raw = raw.replace(/[^\d.]/g, '');
+          var m = raw.match(/\d+(?:\.\d+)?|\.\d+/);
+          var v = m ? Number(m[0]) : NaN;
+          if (isFinite(v) && v > 0) S.rates[c] = v;
         });
         S.ratesAt = nowISO();
         save(); closeSheet(); render(); toast('환율을 저장했어요.');
